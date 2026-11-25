@@ -9,7 +9,7 @@
    04 · Aparición al hacer scroll (.rv y .rvd)
    05 · Puntos del ciclo (#dots)
    06 · Motor del amanecer (fondo, progreso y modo claro)
-   07 · Cuestionario "¿Te suena familiar?"
+   07 · «Lo que anhelas» (cuestionario): lo que se aprende al tocar y el mensaje a WhatsApp
    08 · Indicador "Paso X de 3"
    09 · Formulario -> WhatsApp (revisa los datos y responde al instante)
    10 · Video "Conoce a Arju" (marco "Próximamente" hasta que haya ID)
@@ -23,6 +23,7 @@
    17 · Alumnas: fotos (si una no carga, queda la inicial) y carrusel con teclado
    18 · Barra de acción del celular (#dock)
    19 · Mi objetivo (conecta el selector del hero con el formulario, el cuestionario y los eventos)
+   19b · Votación sobre futuros retos (al final de la sección de la app)
    20 · Arranque
 
    Cada sección es una función init...() independiente: si una falla (por
@@ -78,8 +79,18 @@
     // Puntos del ciclo: total y cuántos quedan siempre encendidos
     dots: { total: 30, fixed: 10 },
 
-    // Situaciones del cuestionario
+    // Cosas de «Lo que anhelas» (cuestionario)
     quizTotal: 4,
+
+    // Votación sobre futuros retos (bajo la presentación de la app).
+    // voteEndpoint = dirección que RECIBIRÍA cada voto (POST, JSON con solo el código del
+    // objetivo y el número de la opción: nada personal). Vacío = HOY: el voto se queda en esta
+    // visita (sessionStorage), se anota como evento challenge_vote_completed y NO se guarda en
+    // ningún servidor. Para guardarlos de verdad hace falta crear antes un almacenamiento
+    // adecuado (ver LEEME.md); mientras tanto no se afirma en la página que se hayan registrado.
+    voteEndpoint: '',
+    // true = la votación se muestra (con un objetivo elegido) · false = se esconde del todo
+    voteShow: true,
 
     // Amanecer: [posición del scroll de 0 a 1, [R, G, B]]
     // De noche profunda (arriba) a amanecer dorado (abajo).
@@ -105,27 +116,43 @@
   const objectiveGoal = () => String(window.__afSegGoal || '');
   const objectiveText = (id) => (window.__afObj && window.__afObj.text ? window.__afObj.text(id) : '');
 
-  // Textos que cambian según lo que marque la visitante.
-  // Grupo A = está postergando · Grupo B = ya lo intentó y lo dejó.
+  // Código del objetivo para los eventos NUEVOS de la V7.0 (A glúteos · B bajar de peso · C abdomen · D subir de peso):
+  // así la analítica no lleva el nombre del objetivo, que puede ser un dato delicado. Los eventos que ya existían
+  // siguen con "segmento" como siempre.
+  const CODES = { gluteos: 'A', bajar: 'B', abdomen: 'C', subir: 'D' };
+  const objectiveCode = () => CODES[objective()] || '';
+
+  // Textos de «Lo que anhelas» (cuestionario). Cada cosa marcada enseña algo y el mensaje de abajo cambia según
+  // lo que se marque. Con un objetivo elegido, estos textos salen del script "1.1b" de index.html (ids l1 a l4 y
+  // mA, mB, mAB, uno por objetivo); los de aquí son los generales, para quien aún no lo ha elegido.
+  // Grupo A (las dos primeras) = quiere claridad · Grupo B (las dos últimas) = quiere ver cambios y no hacerlo sola.
   const COPY = {
     quiz: { // mensaje bajo el cuestionario (#sm)
-      none: 'Marca las que te suenen: así Arju sabe desde dónde empiezas.',
-      both: 'Llevas tiempo queriendo empezar y las mismas cosas te frenaron. Esta vez no empiezas sola.',
-      a:    'Estás postergando, y postergar también cansa. Hoy puedes empezar con Arju, sin compromiso.',
-      b:    'Ya lo intentaste y lo dejaste: no fue falta de voluntad, te faltó compañía y un sistema.'
+      none: 'Toca lo que más quieres: así Arju sabe hacia dónde vamos.',
+      both: 'Quieres entender lo que haces y ver que vale la pena. Son dos caras de lo mismo, y no tienes que empezar sola.',
+      a:    'Quieres claridad: saber qué hacer y por qué. Eso es lo primero que trabajamos juntas.',
+      b:    'Quieres ver cambios reales. Se construyen de a poco, y no tienes que sostenerlos sola.',
+      lessons: [ // lo que se aprende al tocar cada una (#ql), en el mismo orden que los botones
+        'Cuando entiendes para qué sirve cada ejercicio, puedes ajustarlo con criterio cuando tu semana cambia. Eso es lo que Arju te explica.',
+        'Un plan claro quita la pregunta de cada día: «¿qué toca hoy?». Con Arju lo armamos según tu objetivo y tu tiempo.',
+        'Los cambios llevan tiempo y cada cuerpo tiene su ritmo. Por eso el plan se revisa y se ajusta contigo, sin compararte con nadie.',
+        'Entrenar acompañada no es depender: es tener a alguien que te corrige, te explica y te ayuda a seguir cuando cuesta.'
+      ]
     }
   };
 
   // Mensajes que se envían a WhatsApp
   const MESSAGES = {
     quiz: (items) =>
-      `Hola Arju 👋 Marqué ${items.length} de ${CONFIG.quizTotal} situaciones en tu página: ${items.join(' | ')}.` +
+      `Hola Arju 👋 Marqué ${items.length} de ${CONFIG.quizTotal} cosas que anhelo: ${items.join(' | ')}.` +
       (objectiveGoal() ? ` Mi objetivo: ${objectiveGoal().toLowerCase()}.` : '') +
-      ' Quiero empezar contigo.',
+      ' Quiero entrenar contigo y conocer mi primera clase gratuita.',
     form: (d) =>
-      `Hola Arju 👋 Soy ${d.name}. Quiero empezar con la asesoría 1:1 y la App ArjunaFit.` +
+      `Hola Arju 👋 Soy ${d.name}. Quiero mi primera clase gratuita.` +
       ` Objetivo: ${d.goal}. Lugar: ${d.place}. Horario: ${d.schedule}.` +
-      ` Situaciones que me suenan (${d.items.length} de ${CONFIG.quizTotal}): ${d.items.join(' | ') || 'ninguna'}.` +
+      (d.items.length
+        ? ` Lo que anhelo (${d.items.length} de ${CONFIG.quizTotal}): ${d.items.join(' | ')}.`
+        : '') +
       ` Mi WhatsApp: ${d.phone}` // d.phone ya trae su prefijo (+57 300 123 4567)
   };
 
@@ -212,6 +239,26 @@
     (window.dataLayer = window.dataLayer || []).push(entry);
   }
 
+  // Eventos nuevos de la V7.0 (experience_start, interaction_completed, experience_completed,
+  // challenge_vote_completed, booking_started, whatsapp_clicked). Llevan el código del objetivo (A a D)
+  // y los datos sueltos que se indiquen, y nunca el nombre, el WhatsApp, lo escrito en el formulario, las
+  // respuestas de «Lo que anhelas» ni el texto de la opción votada: solo números y palabras de control.
+  // Siguen sin llegar a Meta ni a Google: hoy solo se anotan en el dataLayer (ver LEEME.md).
+  function trackExp(name, data) {
+    const entry = { event: name };
+    const code = objectiveCode();
+    if (code) entry.objetivo_codigo = code;
+    if (data) Object.keys(data).forEach((key) => { entry[key] = data[key]; });
+    (window.dataLayer = window.dataLayer || []).push(entry);
+  }
+
+  // true la primera vez que se pide una marca en esta visita (para anotar cada hito una sola vez)
+  function once(key) {
+    if (store.get('ev_' + key) === '1') return false;
+    store.set('ev_' + key, '1');
+    return true;
+  }
+
   // Módulos que no arrancaron (los lee el panel ?diag)
   const failed = [];
   window.__afFail = failed;
@@ -257,6 +304,15 @@
     });
     qsa('[data-ev]').forEach((a) => {
       a.addEventListener('click', () => track(a.dataset.ev));
+    });
+
+    // Todo clic en un enlace de WhatsApp queda anotado como whatsapp_clicked, venga de donde venga (también los
+    // que arma el cuestionario y el de respaldo del formulario). Un clic NO es una reserva ni una venta: solo dice
+    // que la persona abrió el chat. «origen» es el nombre del botón (data-ev) o su id.
+    document.addEventListener('click', (e) => {
+      const target = e.target;
+      const link = target && target.closest ? target.closest('a[href^="https://wa.me/"]') : null;
+      if (link) trackExp('whatsapp_clicked', { origen: link.dataset.ev || link.id || 'enlace' });
     });
   }
 
@@ -398,11 +454,21 @@
 
 
   /* ========================================================================
-     07 · CUESTIONARIO "¿TE SUENA FAMILIAR?"
-     4 situaciones tocables (.sit, aria-pressed). Grupo A = postergando,
-     grupo B = ya lo intentó. Guarda la selección en sessionStorage
-     (claves n, sel), adapta el mensaje y arma el enlace para enviar las
-     respuestas por WhatsApp.
+     07 · «LO QUE ANHELAS» (CUESTIONARIO)
+     4 cosas tocables (.sit, aria-pressed). Grupo A (las dos primeras) = quiere
+     claridad · grupo B (las dos últimas) = quiere ver cambios y no hacerlo sola.
+     Cada una que se marca enseña algo (#ql): el texto sale del objetivo elegido
+     (ids l1 a l4 del script "1.1b" de index.html) o, sin objetivo, de
+     COPY.quiz.lessons. El mensaje de abajo (#sm) también cambia según lo marcado
+     (mA, mB, mAB del objetivo). Guarda la selección en sessionStorage (claves n,
+     sel y lf = la última que marcó) y arma el enlace para enviar lo marcado por
+     WhatsApp. No es una evaluación ni pregunta nada más. Si cambia el objetivo se
+     conservan las marcadas (son las mismas cuatro, dichas con las palabras del
+     nuevo objetivo) y cambian los textos.
+     Eventos: situacion_tap (el de siempre); interaction_completed (la primera vez
+     que marca una) y experience_completed (cuando, con objetivo elegido, marca
+     una), cada uno una sola vez por objetivo. experience_completed tiene en la
+     V7.0 esa definición provisional: la V7.1 la amplía con el desbloqueo.
      Devuelve { selected } para que el formulario (09) incluya lo marcado.
      ======================================================================== */
   function initQuiz() {
@@ -412,10 +478,15 @@
     const msg = byId('sm');
     const cta = byId('qcta');
     const send = byId('qsend');
+    const lesson = byId('ql');
+    const lessonText = lesson ? lesson.querySelector('.ql-t') : null;
     let lastCount = -1;
+    // Posición (0 a 3) de la última que marcó; se recuerda mientras dure la visita
+    let focus = parseInt(store.get('lf'), 10);
+    if (isNaN(focus)) focus = -1;
 
     const isOn = (btn) => btn.getAttribute('aria-pressed') === 'true';
-    // Texto de la situación en una sola línea y sin el punto final. Se normalizan los espacios porque
+    // Texto de la cosa marcada en una sola línea y sin el punto final. Se normalizan los espacios porque
     // el botón del HTML ocupa varias líneas: sin esto llegaban a WhatsApp saltos de línea y sangría.
     const labelOf = (btn) => btn.textContent.replace(/\s+/g, ' ').trim().replace(/\.$/, '');
     const selected = () => sits.filter(isOn).map(labelOf);
@@ -454,6 +525,12 @@
       lastCount = n;
     };
 
+    // Mensaje de abajo según lo marcado: el del objetivo si ya eligió uno; si no, el general
+    const messageFor = (a, b) => {
+      if (a && b) return objectiveText('mAB') || COPY.quiz.both;
+      return a ? (objectiveText('mA') || COPY.quiz.a) : (objectiveText('mB') || COPY.quiz.b);
+    };
+
     // Guarda la selección y actualiza textos y estado visual
     const render = () => {
       const on = sits.filter(isOn);
@@ -466,28 +543,73 @@
 
       msg.textContent = !n
         ? COPY.quiz.none
-        : 'Marcaste ' + n + ' de ' + CONFIG.quizTotal + '. ' +
-          (a && b ? COPY.quiz.both : a ? COPY.quiz.a : COPY.quiz.b);
+        : 'Marcaste ' + n + ' de ' + CONFIG.quizTotal + '. ' + messageFor(a, b);
 
       paint(n);
     };
 
-    sits.forEach((btn) => {
+    // Lo que se aprende: lo de la última que marcó (si sigue marcada); si la quitó, lo de la marcada más
+    // reciente de las que quedan; sin ninguna marcada, el recuadro se esconde. animate = fue un toque.
+    const showLesson = (animate) => {
+      if (!lesson || !lessonText) return;
+      let i = sits[focus] && isOn(sits[focus]) ? focus : -1;
+      if (i < 0) {
+        for (let k = sits.length - 1; k >= 0; k--) {
+          if (isOn(sits[k])) { i = k; break; }
+        }
+      }
+      const text = i < 0 ? '' : (objectiveText('l' + (i + 1)) || COPY.quiz.lessons[i] || '');
+      const wasHidden = lesson.hidden;
+      lesson.hidden = !text;
+      if (text && (wasHidden || lessonText.textContent !== text)) {
+        lessonText.textContent = text;
+        if (animate) replay(lesson, 'chg');
+      }
+    };
+
+    // Hitos de la visita (cada uno una sola vez por objetivo; sin objetivo, solo el primero)
+    const milestones = () => {
+      const code = objectiveCode();
+      if (once('ia_' + (code || '0'))) trackExp('interaction_completed', { tipo: 'anhelos' });
+      if (code && once('ec_' + code)) trackExp('experience_completed');
+    };
+
+    const refresh = () => {
+      render();
+      showLesson(false);
+    };
+
+    sits.forEach((btn, i) => {
       btn.addEventListener('click', (e) => {
         btn.parentElement.classList.add('touched'); // deja de latir la invitación
-        btn.setAttribute('aria-pressed', !isOn(btn));
+        const turnedOn = !isOn(btn);
+        btn.setAttribute('aria-pressed', turnedOn);
         if (!reducedMotion) ripple(btn, e);
         buzz(10);
+        if (turnedOn) {
+          focus = i;
+          store.set('lf', String(i));
+        }
         render();
+        showLesson(true);
         track('situacion_tap');
+        if (turnedOn) milestones();
       });
+    });
+
+    // El enlace de WhatsApp se arma otra vez justo al tocarlo: así siempre lleva lo marcado con los textos de ahora
+    send.addEventListener('click', () => {
+      send.href = whatsappUrl(MESSAGES.quiz(selected()));
     });
 
     // Si ya había marcado algo en esta sesión, se restaura
     const saved = store.get('sel');
     if (saved) sits.forEach((btn, i) => btn.setAttribute('aria-pressed', saved[i] === '1'));
-    render();
-    onChange(render); // si cambia el objetivo: el enlace de WhatsApp
+    refresh();
+    // El script "1.1b" de index.html pinta los textos del objetivo en DOMContentLoaded, que llega justo después
+    // de este archivo (va con defer): se vuelve a leer entonces para que el mensaje lleve esos textos.
+    if (document.readyState !== 'complete') document.addEventListener('DOMContentLoaded', refresh);
+    onChange(refresh); // si cambia el objetivo: textos, lo que se aprende y el enlace de WhatsApp
 
     return { selected };
   }
@@ -531,11 +653,15 @@
      se quita apenas se corrige. Si todo está bien: el botón pasa a "Abriendo
      WhatsApp..." y se bloquea (evita el doble envío), aparece "¡Excelente,
      nombre!" y, 1,4 s después, se abre WhatsApp con el mensaje armado
-     (incluye lo marcado en el cuestionario). Usa location.href y no
+     (incluye lo marcado en «Lo que anhelas»). Usa location.href y no
      window.open para que el navegador del celular no lo bloquee. Si la
      persona vuelve desde WhatsApp y el navegador restaura la página (pageshow),
      el formulario se reactiva.
-     Eventos: form_start, form_error, form_submit, whatsapp_open.
+     El formulario es el de la primera clase gratuita: el mensaje que arma dice
+     «Quiero mi primera clase gratuita» (ver MESSAGES.form).
+     Eventos: form_start, form_error, form_submit, whatsapp_open y, nuevo en la
+     V7.0, booking_started (formulario válido enviado). booking_completed NO se
+     anota: una reserva real solo la confirma Arju (ver LEEME.md).
      ======================================================================== */
   function initForm(quiz) {
     const form = byId('f');
@@ -647,6 +773,7 @@
       submit.textContent = 'Abriendo WhatsApp…';
       store.set('nm', person);
       track('form_submit');
+      trackExp('booking_started'); // la persona pidió su primera clase: aún NO es una reserva (falta que Arju confirme por WhatsApp)
 
       const url = whatsappUrl(MESSAGES.form({
         name: person,
@@ -1028,7 +1155,7 @@
        · no hay otro botón dorado a la vista (un solo botón lleno por pantalla)
        · el formulario todavía no está en pantalla
      Con esa misma condición se pone body.dk: desde 760 px de ancho y en celular
-     horizontal (donde no hay barra), muestra el botón "Quiero empezar con Arju"
+     horizontal (donde no hay barra), muestra el botón "Quiero entrenar con Arju"
      del header (#hcta).
      Si el navegador no tiene IntersectionObserver, no sale ninguno de los dos.
      ======================================================================== */
@@ -1078,23 +1205,118 @@
      antes que este archivo) ajusta los textos de toda la página y deja el
      estado en window.__afObj. Aquí se conecta lo que depende de este archivo:
        · formulario: deja elegido el objetivo (initForm)
-       · cuestionario: el mensaje de WhatsApp lo nombra (initQuiz)
+       · «Lo que anhelas»: textos, lo que se aprende y el mensaje de WhatsApp (initQuiz)
        · resumen sobre el formulario #rc (initEvolution)
-       · cada evento lleva "segmento" (track)
+       · votación de futuros retos (initVote)
+       · cada evento lleva "segmento" (track) y los nuevos, el código A a D (trackExp)
      Cuando la persona cambia de objetivo, __afObj avisa y notify() vuelve a
      pintar esas piezas. Si el script 1.1b no corrió (no existe __afObj), no
      pasa nada: la página queda general, como siempre.
      Eventos: hero_segmento (la visita llegó con ?m=) y objetivo_elegido (lo
-     eligió en el hero).
+     eligió en el hero). Nuevos de la V7.0, una sola vez por objetivo y visita:
+     experience_start (la primera vez que hay objetivo, por el selector o por el
+     enlace; no cuando solo se recuerda) e interaction_completed con tipo
+     "objetivo" (lo eligió en el hero).
      ======================================================================== */
   function initObjective() {
     const obj = window.__afObj;
     if (!obj || !obj.subscribe) return;
+
+    const started = (how) => {
+      const code = objectiveCode();
+      if (code && once('es_' + code)) trackExp('experience_start', { via: how });
+    };
+
     obj.subscribe((key, via) => {
-      if (via === 'selector') track('objetivo_elegido');
+      if (via === 'selector') {
+        track('objetivo_elegido');
+        started('selector');
+        const code = objectiveCode();
+        if (code && once('io_' + code)) trackExp('interaction_completed', { tipo: 'objetivo' });
+      }
       notify();
     });
-    if (obj.via === 'enlace') track('hero_segmento');
+    if (obj.via === 'enlace') {
+      track('hero_segmento');
+      started('enlace');
+    }
+  }
+
+
+  /* ========================================================================
+     19b · VOTACIÓN SOBRE FUTUROS RETOS
+     Bloque #vote, al final de la sección de la app (lo único que se añadió
+     ahí). Solo se ve con un objetivo elegido (el CSS lo esconde sin
+     <html data-m>) y con JavaScript: la pregunta y las tres opciones salen del
+     objetivo (ids vq y vo1 a vo3 del script "1.1b"). Un toque = un voto: queda
+     marcada la opción, las demás se desactivan, aparece el agradecimiento
+     (#vok) y el foco pasa a él. Se recuerda por objetivo mientras dure la
+     visita (sessionStorage, clave "vt_" + código). No pide ningún dato
+     personal, no bloquea nada de la página y no dice que el voto se haya
+     "registrado".
+     Qué se hace con el voto: HOY solo se anota el evento
+     challenge_vote_completed (código del objetivo + número de opción 1 a 3,
+     nunca el texto de la opción) y, si CONFIG.voteEndpoint tiene una dirección,
+     se envía allí { objetivo, opcion } sin esperar respuesta. Con la dirección
+     vacía (como está hoy) el voto NO se guarda en ningún servidor.
+     CONFIG.voteShow = false esconde la votación del todo.
+     ======================================================================== */
+  function initVote() {
+    const box = byId('vote');
+    const thanks = byId('vok');
+    if (!box || !thanks) return;
+    if (!CONFIG.voteShow) {
+      box.hidden = true;
+      return;
+    }
+    const options = qsa('#vote .vopt');
+    if (!options.length) return;
+
+    // Voto de esta visita para el objetivo actual: 0 = todavía no ha votado
+    const stored = () => {
+      const code = objectiveCode();
+      return code ? parseInt(store.get('vt_' + code), 10) || 0 : 0;
+    };
+
+    const paint = () => {
+      const choice = stored();
+      options.forEach((btn, i) => {
+        btn.setAttribute('aria-pressed', choice === i + 1 ? 'true' : 'false');
+        btn.disabled = choice > 0;
+      });
+      thanks.hidden = !choice;
+    };
+
+    // Envío opcional (solo si hay dirección): sin esperar respuesta y sin mostrar errores
+    const postVote = (code, n) => {
+      if (!CONFIG.voteEndpoint || !window.fetch) return;
+      try {
+        fetch(CONFIG.voteEndpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ objetivo: code, opcion: n }),
+          keepalive: true
+        }).catch(() => { /* sin respuesta: la página sigue igual */ });
+      } catch (e) { /* sin envío */ }
+    };
+
+    options.forEach((btn, i) => {
+      btn.addEventListener('click', () => {
+        const code = objectiveCode();
+        if (!code || stored()) return; // sin objetivo no hay votación, y es un voto por objetivo
+        store.set('vt_' + code, String(i + 1));
+        paint();
+        replay(thanks, 'chg');
+        thanks.setAttribute('tabindex', '-1'); // la opción se desactivó: el foco pasa al agradecimiento
+        thanks.focus({ preventScroll: true });
+        trackExp('challenge_vote_completed', { opcion: i + 1 });
+        if (once('iv_' + code)) trackExp('interaction_completed', { tipo: 'voto' });
+        postVote(code, i + 1);
+      });
+    });
+
+    paint();
+    onChange(paint); // si cambia el objetivo: se muestra su votación (con su voto, si ya votó)
   }
 
 
@@ -1123,6 +1345,7 @@
     safe('partículas', initParticles);
     safe('pausa', initMotionToggle);
     safe('objetivo', initObjective);
+    safe('votación', initVote);
     if (sunrise) sunrise.update();
   }
 
