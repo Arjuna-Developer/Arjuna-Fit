@@ -2036,7 +2036,7 @@ form {
   margin: 22px 0;
 }
 
-.row2 { /* nombre y WhatsApp: apilados en el celular, lado a lado desde 1024 px */
+.row2 { /* nombre y WhatsApp: apilados en el celular, lado a lado desde 1200 px */
   display: grid;
   gap: 8px;
 }
@@ -2070,22 +2070,46 @@ option {
   color: #111;
 }
 
-.tel { /* prefijo +57 pegado al campo */
+.tel {
   display: flex;
+  min-width: 0;
 }
 
-.tel span {
+/* El menú nativo muestra el nombre completo. Cerrado, solo ocupa lo que mide el indicativo. */
+.tel-country {
+  position: relative;
+  flex: none;
   display: grid;
   place-items: center;
-  padding: 0 14px;
+  min-width: 4.5em;
+  padding: 0 10px;
+  white-space: nowrap;
   border: 1px solid var(--ctl);
   border-right: 0;
   border-radius: 10px 0 0 10px;
   background: var(--sf);
-  color: var(--mu);
+}
+
+.tel-country select {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 100%;
+  padding: 0;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.tel-country:focus-within {
+  z-index: 1;
+  outline: 2px solid var(--ac);
+  outline-offset: 2px;
 }
 
 .tel input {
+  min-width: 0;
+  padding: 14px 10px;
   border-radius: 0 10px 10px 0;
 }
 
@@ -3422,8 +3446,13 @@ body.lt .split-app .sp-v::after {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .row2 {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  .row2 { /* Algo más de ancho para el indicativo y el número. */
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+
+  .row2 .fld {
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

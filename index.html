@@ -1723,18 +1723,27 @@
                     <div class="fld">
                       <label for="fw">WhatsApp</label>
                       <div class="tel">
-                        <span aria-hidden="true">+57</span
-                        ><input
+                        <span class="tel-country">
+                          <bdi id="fw-prefix" aria-hidden="true">País ▾</bdi>
+                          <select
+                            id="fw-country"
+                            aria-label="País e indicativo de tu WhatsApp"
+                            aria-describedby="ew"
+                          >
+                            <option value="">Elige tu país</option>
+                          </select>
+                        </span>
+                        <input
                           id="fw"
                           name="w"
-                          type="text"
+                          type="tel"
                           inputmode="tel"
                           required
-                          autocomplete="tel-national"
+                          autocomplete="tel"
                           autocapitalize="off"
                           spellcheck="false"
                           enterkeyhint="send"
-                          placeholder="300 123 4567"
+                          placeholder="Tu número"
                           aria-describedby="ew"
                         />
                       </div>

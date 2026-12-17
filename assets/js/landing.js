@@ -153,7 +153,7 @@
       (d.items.length
         ? ` Lo que anhelo (${d.items.length} de ${CONFIG.quizTotal}): ${d.items.join(' | ')}.`
         : '') +
-      ` Mi WhatsApp: ${d.phone}` // d.phone ya trae su prefijo (+57 300 123 4567)
+      ` Mi WhatsApp: ${d.phone}` // d.phone incluye el indicativo elegido por la persona
   };
 
 
@@ -646,9 +646,9 @@
 
   /* ========================================================================
      09 · FORMULARIO -> WHATSAPP
-     Antes de enviar revisa el nombre y el WhatsApp. El número se acepta como
-     lo escriba la persona ("300 123 4567", "300-123-4567", "+57 300...") y,
-     si empieza con + o 00, también de otro país. Si algo falla: el mensaje
+     Antes de enviar revisa el nombre y el WhatsApp. La persona elige su país
+     o escribe el número internacional con + o 00. El indicativo del anuncio
+     (?pais=ES, por ejemplo) se puede cambiar. Si algo falla, el mensaje
      sale junto al campo (con ícono, no solo color), el foco va ahí y el error
      se quita apenas se corrige. Si todo está bien: el botón pasa a "Abriendo
      WhatsApp..." y se bloquea (evita el doble envío), aparece "¡Excelente,
@@ -663,6 +663,72 @@
      V7.0, booking_started (formulario válido enviado). booking_completed NO se
      anota: una reserva real solo la confirma Arju (ver LEEME.md).
      ======================================================================== */
+  // País, indicativo, ejemplo nacional y formato básico. El destino siempre es CONFIG.whatsapp.
+  const PHONE_COUNTRIES = {
+    CO: ['Colombia', '57', '300 123 4567', /^3\d{9}$/],
+    ES: ['España', '34', '612 345 678', /^[6-9]\d{8}$/],
+    MX: ['México', '52', '55 1234 5678', /^[2-9]\d{9}$/],
+    AR: ['Argentina', '54', '9 11 2345 6789', /^9\d{10}$/],
+    BO: ['Bolivia', '591', '7123 4567', /^[1-9]\d{7}$/],
+    BR: ['Brasil', '55', '11 96123 4567', /^[1-9]\d{9,10}$/],
+    CA: ['Canadá', '1', '416 555 0123', /^[2-9]\d{9}$/],
+    CL: ['Chile', '56', '9 1234 5678', /^[1-9]\d{8}$/],
+    CR: ['Costa Rica', '506', '8312 3456', /^[1-9]\d{7}$/],
+    EC: ['Ecuador', '593', '99 123 4567', /^9\d{8}$/],
+    SV: ['El Salvador', '503', '7012 3456', /^[1-9]\d{7}$/],
+    US: ['Estados Unidos', '1', '305 555 0123', /^[2-9]\d{9}$/],
+    GT: ['Guatemala', '502', '5123 4567', /^[1-9]\d{7}$/],
+    HN: ['Honduras', '504', '9123 4567', /^[1-9]\d{7}$/],
+    NI: ['Nicaragua', '505', '8123 4567', /^[1-9]\d{7}$/],
+    PA: ['Panamá', '507', '6123 4567', /^[1-9]\d{6,7}$/],
+    PY: ['Paraguay', '595', '961 456 789', /^9\d{8}$/],
+    PE: ['Perú', '51', '912 345 678', /^9\d{8}$/],
+    PR: ['Puerto Rico', '1', '787 555 0123', /^[2-9]\d{9}$/],
+    DO: ['República Dominicana', '1', '809 555 0123', /^[2-9]\d{9}$/],
+    UY: ['Uruguay', '598', '94 231 234', /^[1-9]\d{7}$/],
+    VE: ['Venezuela', '58', '412 123 4567', /^[1-9]\d{9}$/]
+  };
+  const countryCodes = Object.keys(PHONE_COUNTRIES);
+
+  function localDigits(iso, digits) {
+    // Algunos países usan un cero de marcación nacional. En Argentina el móvil lleva un 9.
+    if (['EC', 'UY', 'VE', 'PY', 'BO', 'BR', 'AR'].includes(iso)) digits = digits.replace(/^0/, '');
+    if (iso === 'AR' && /^\d{10}$/.test(digits)) digits = '9' + digits;
+    return digits;
+  }
+
+  function parsePhone(raw, iso) {
+    const value = raw.replace(/[\s().-]/g, '');
+    if (!/^\+?\d+$/.test(value)) return null;
+    const international = /^(\+|00)/.test(value);
+    let digits = value.replace(/^(\+|00)/, '');
+
+    if (international) {
+      // El indicativo escrito tiene prioridad sobre el del anuncio.
+      if (!/^[1-9]\d{7,14}$/.test(digits)) return null;
+      if (digits.startsWith('1')) {
+        // Varios países comparten +1. Sin una selección, conserva el número completo.
+        if (!/^1[2-9]\d{9}$/.test(digits)) return null;
+        if (!PHONE_COUNTRIES[iso] || PHONE_COUNTRIES[iso][1] !== '1') iso = 'OT';
+      } else {
+        iso = countryCodes.find((id) => digits.startsWith(PHONE_COUNTRIES[id][1])) || 'OT';
+      }
+      if (iso === 'OT') return { iso, local: '+' + digits, full: '+' + digits };
+      digits = digits.slice(PHONE_COUNTRIES[iso][1].length);
+    } else if (!iso && /^573\d{9}$/.test(digits)) {
+      iso = 'CO'; // Sigue aceptando el formato 57 300 123 4567 de la versión anterior.
+    }
+
+    if (!PHONE_COUNTRIES[iso]) return null;
+    const [, dial, , valid] = PHONE_COUNTRIES[iso];
+    let local = localDigits(iso, digits);
+    // Si ya es un número nacional válido, conserva todos sus dígitos aunque coincidan con el indicativo.
+    if (!international && !valid.test(local) && digits.startsWith(dial)) {
+      local = localDigits(iso, digits.slice(dial.length));
+    }
+    return valid.test(local) ? { iso, local, full: '+' + dial + local } : null;
+  }
+
   function initForm(quiz) {
     const form = byId('f');
     const confirmation = byId('ok');
@@ -690,35 +756,54 @@
     preselect();
     onChange(preselect);
 
-    // "300 123 4567", "300-123-4567", "57 300 123 4567" y "+57 300 123 4567"
-    // dan "+57 300 123 4567". Con + o 00 delante se acepta otro país
-    // ("+34 612 345 678" da "+34612345678"). Si no se entiende devuelve ''.
-    const readPhone = (raw) => {
-      const text = raw.trim();
-      const abroad = /^(\+|00)/.test(text);
-      let digits = text.replace(/\D/g, '');
-      if (text.startsWith('00')) digits = digits.slice(2);
-      if (digits.length === 12 && digits.startsWith('57')) {
-        digits = digits.slice(2);
-      } else if (abroad) {
-        return digits.length >= 8 && digits.length <= 15 ? '+' + digits : '';
+    const phone = fields.phone.input;
+    const picker = byId('fw-country');
+    const prefix = byId('fw-prefix');
+    countryCodes.forEach((iso) => {
+      const [name, dial] = PHONE_COUNTRIES[iso];
+      picker.add(new Option(name + ' (+' + dial + ')', iso));
+    });
+    picker.add(new Option('Otro país (número con +)', 'OT'));
+
+    const showCountry = () => {
+      const country = PHONE_COUNTRIES[picker.value];
+      const other = picker.value === 'OT';
+      prefix.textContent = (country ? '+' + country[1] : other ? 'Otro' : 'País') + ' ▾';
+      phone.placeholder = country ? country[2] : other ? '+código y número' : 'Tu número';
+      phone.autocomplete = country ? 'tel-national' : 'tel';
+    };
+    if (typeof URLSearchParams !== 'undefined') {
+      const fromAd = (new URLSearchParams(location.search).get('pais') || '').toUpperCase();
+      if (countryCodes.includes(fromAd)) picker.value = fromAd;
+    }
+    showCountry();
+
+    // Separa el indicativo al pegar, al terminar de escribir o al enviar con el teclado.
+    const syncPhone = () => {
+      const parsed = parsePhone(phone.value, picker.value);
+      if (!parsed) return;
+      if (picker.value !== parsed.iso) {
+        picker.value = parsed.iso;
+        showCountry();
       }
-      return digits.length === 10 && digits[0] === '3'
-        ? '+57 ' + digits.slice(0, 3) + ' ' + digits.slice(3, 6) + ' ' + digits.slice(6)
-        : '';
+      if (phone.value.replace(/\D/g, '') !== parsed.local.replace(/\D/g, '')) {
+        phone.value = parsed.local;
+      }
     };
 
-    // Cada regla devuelve el mensaje de error ('' si el campo está bien).
-    // Dicen qué hacer, no qué hizo mal la persona.
+    const needsCountry = () => !picker.value && !!phone.value.trim() && !/^(\+|00)/.test(phone.value.trim());
     const rules = {
       name: (value) =>
         value.trim().length >= 2 ? '' : 'Escribe tu nombre para que Arju sepa cómo llamarte.',
       phone: (value) => {
         if (!value.trim()) return 'Escribe tu WhatsApp para que Arju te pueda escribir.';
-        return readPhone(value)
-          ? ''
-          : 'Revisa tu número: son 10 dígitos y empieza por 3, por ejemplo 300 123 4567. ' +
-            'Si vives fuera de Colombia, escríbelo con + y tu código de país.';
+        if (parsePhone(value, picker.value)) return '';
+        if (needsCountry()) return 'Elige el país de tu WhatsApp o escribe el número completo con +.';
+        const country = PHONE_COUNTRIES[picker.value];
+        if (!country || /^(\+|00)/.test(value.trim())) {
+          return 'Revisa el número completo con + y el indicativo de tu país.';
+        }
+        return 'Revisa tu número de ' + country[0] + '. Escríbelo sin el indicativo, por ejemplo ' + country[2] + '.';
       }
     };
 
@@ -726,7 +811,12 @@
       const field = fields[key];
       field.error.textContent = message;
       field.error.hidden = !message;
-      if (message) field.input.setAttribute('aria-invalid', 'true');
+      const missingCountry = key === 'phone' && message && needsCountry();
+      if (key === 'phone') {
+        if (missingCountry) picker.setAttribute('aria-invalid', 'true');
+        else picker.removeAttribute('aria-invalid');
+      }
+      if (message && !missingCountry) field.input.setAttribute('aria-invalid', 'true');
       else field.input.removeAttribute('aria-invalid');
     };
 
@@ -736,12 +826,21 @@
       return !message;
     };
 
+    phone.addEventListener('change', syncPhone);
+    phone.addEventListener('input', (e) => {
+      if (e.inputType === 'insertFromPaste' || e.inputType === 'insertReplacementText') syncPhone();
+    });
+    picker.addEventListener('change', () => {
+      showCountry();
+      if (!fields.phone.error.hidden) check('phone');
+    });
+
     // Un campo con error se vuelve a revisar mientras se escribe: el aviso
     // desaparece en cuanto queda bien. No se revisa al salir del campo: el
     // mensaje correría el botón justo cuando la persona va a tocarlo.
     Object.keys(fields).forEach((key) => {
       fields[key].input.addEventListener('input', () => {
-        if (fields[key].input.getAttribute('aria-invalid') === 'true') check(key);
+        if (!fields[key].error.hidden) check(key);
       });
     });
 
@@ -755,11 +854,12 @@
       e.preventDefault();
       if (sending) return;
 
+      syncPhone();
       const nameOk = check('name');
       const phoneOk = check('phone');
       if (!nameOk || !phoneOk) {
         track('form_error');
-        const first = fields[nameOk ? 'phone' : 'name'].input;
+        const first = !nameOk ? fields.name.input : needsCountry() ? picker : phone;
         first.focus({ preventScroll: true });
         first.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' });
         return;
@@ -781,7 +881,7 @@
         place: String(data.get('l')).toLowerCase(),
         schedule: String(data.get('h')).toLowerCase(),
         items: quiz ? quiz.selected() : [],
-        phone: readPhone(fields.phone.input.value)
+        phone: parsePhone(phone.value, picker.value).full
       }));
 
       byId('nm').textContent = person;
@@ -797,7 +897,9 @@
     // Si vuelve desde WhatsApp y el navegador restaura la página tal cual
     // (bfcache), el botón no puede quedarse en "Abriendo WhatsApp..."
     addEventListener('pageshow', (e) => {
-      if (!e.persisted || !sending) return;
+      if (!e.persisted) return;
+      showCountry();
+      if (!sending) return;
       clearTimeout(timer);
       sending = false;
       submit.disabled = false;
