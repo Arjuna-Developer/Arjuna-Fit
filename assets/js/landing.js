@@ -146,9 +146,9 @@
     quiz: (items) =>
       `Hola Arju 👋 Marqué ${items.length} de ${CONFIG.quizTotal} cosas que anhelo: ${items.join(' | ')}.` +
       (objectiveGoal() ? ` Mi objetivo: ${objectiveGoal().toLowerCase()}.` : '') +
-      ' Quiero entrenar contigo y conocer mi primera clase gratuita.',
+      ' Quiero entrenar contigo y conocer mi valoración gratuita.',
     form: (d) =>
-      `Hola Arju 👋 Soy ${d.name}. Quiero mi primera clase gratuita.` +
+      `Hola Arju 👋 Soy ${d.name}. Quiero mi valoración gratuita.` +
       ` Objetivo: ${d.goal}. Lugar: ${d.place}. Horario: ${d.schedule}.` +
       (d.items.length
         ? ` Lo que anhelo (${d.items.length} de ${CONFIG.quizTotal}): ${d.items.join(' | ')}.`
@@ -657,8 +657,8 @@
      window.open para que el navegador del celular no lo bloquee. Si la
      persona vuelve desde WhatsApp y el navegador restaura la página (pageshow),
      el formulario se reactiva.
-     El formulario es el de la primera clase gratuita: el mensaje que arma dice
-     «Quiero mi primera clase gratuita» (ver MESSAGES.form).
+     El formulario es el de la valoración gratuita: el mensaje que arma dice
+     «Quiero mi valoración gratuita» (ver MESSAGES.form).
      Eventos: form_start, form_error, form_submit, whatsapp_open y, nuevo en la
      V7.0, booking_started (formulario válido enviado). booking_completed NO se
      anota: una reserva real solo la confirma Arju (ver LEEME.md).
@@ -873,7 +873,7 @@
       submit.textContent = 'Abriendo WhatsApp…';
       store.set('nm', person);
       track('form_submit');
-      trackExp('booking_started'); // la persona pidió su primera clase: aún NO es una reserva (falta que Arju confirme por WhatsApp)
+      trackExp('booking_started'); // la persona pidió su valoración: aún NO es una reserva (falta que Arju confirme por WhatsApp)
 
       const url = whatsappUrl(MESSAGES.form({
         name: person,
@@ -1257,7 +1257,7 @@
        · no hay otro botón dorado a la vista (un solo botón lleno por pantalla)
        · el formulario todavía no está en pantalla
      Con esa misma condición se pone body.dk: desde 760 px de ancho y en celular
-     horizontal (donde no hay barra), muestra el botón "Quiero entrenar con Arju"
+     horizontal (donde no hay barra), muestra el botón "Quiero mi valoración gratuita"
      del header (#hcta).
      Si el navegador no tiene IntersectionObserver, no sale ninguno de los dos.
      ======================================================================== */

@@ -1,9 +1,9 @@
 # ArjunaFit · Landing de fin de año (código organizado)
 
-Landing de arjunafit.com: capta clientas para entrenar 1:1 con Arju. La conversión principal es **reservar su primera clase personalizada, gratuita y sin compromiso de compra**. La App ArjunaFit se presenta en su propia sección, sin cambios (lanzamiento en enero de 2027; quien empieza hoy con Arju entra como Miembro Fundadora).
+Landing de arjunafit.com: capta clientas para entrenar 1:1 con Arju. La conversión principal es **pedir su valoración personalizada, gratuita y sin compromiso de compra**. La App ArjunaFit se presenta en su propia sección, sin cambios (lanzamiento en enero de 2027; quien empieza hoy con Arju entra como Miembro Fundadora).
 El diseño y la lógica están separados del contenido para que cada cosa se encuentre en un solo lugar.
 
-**Versión:** V7.0 (noviembre de 2026): la página sigue siendo la misma (mismo diseño, animaciones, paleta y 10 secciones), pero ahora lleva a una sola acción: **la primera clase gratuita con Arju**. Hay cuatro experiencias por objetivo (glúteos, bajar de peso, bienestar abdominal y aumento de peso y masa muscular), «Lo que anhelas» explica algo al tocar y se añadió una votación pequeña sobre futuros retos (ver «V7.0»). Viene de la v6 (noviembre de 2026: el hero pregunta «Mi objetivo es:» y se quitó la pantalla «Tu hora con Arju + la App ArjunaFit», la 2.1), de la auditoría final (octubre de 2026) y del arreglo para Android (28 de octubre de 2026; ver «Si en Android no se ven los efectos»). El informe de esa auditoría está al final de este archivo y es anterior a la v5, la v6 y la V7.0 (ver «Qué se comprobó en la V7.0» y «Qué se comprobó en la v6»).
+**Versión:** V7.0 (noviembre de 2026), con la redacción ajustada en diciembre de 2026 (ver «Ajuste de redacción»): la página sigue siendo la misma (mismo diseño, animaciones, paleta y 10 secciones), pero ahora lleva a una sola acción: **la valoración gratuita con Arju**. Hay cuatro experiencias por objetivo (glúteos, bajar de peso, bienestar abdominal y aumento de peso y masa muscular), «Lo que anhelas» explica algo al tocar y se añadió una votación pequeña sobre futuros retos (ver «V7.0»). Viene de la v6 (noviembre de 2026: el hero pregunta «Mi objetivo es:» y se quitó la pantalla «Tu hora con Arju + la App ArjunaFit», la 2.1), de la auditoría final (octubre de 2026) y del arreglo para Android (28 de octubre de 2026; ver «Si en Android no se ven los efectos»). El informe de esa auditoría está al final de este archivo y es anterior a la v5, la v6 y la V7.0 (ver «Qué se comprobó en la V7.0» y «Qué se comprobó en la v6»).
 
 **Qué se publica:** la carpeta tal cual (`index.html` + `assets/`), desde GitHub a Vercel. La carpeta `dist/` (un solo archivo) quedó obsoleta: arjunafit.com no la sirve.
 
@@ -29,6 +29,8 @@ dist/                            OBSOLETO: versión de un solo archivo; arjunafi
 
 ## Cómo subirla
 
+> **Para subir el ajuste de redacción (diciembre de 2026):** en el repositorio `Arjuna-Developer/Arjuna-Fit`, rama `main`, «Add file › Upload files». Del paquete (carpeta `subir`) arrastra lo que hay adentro, no esa carpeta en sí: `index.html`, `LEEME.md` y la carpeta `assets` (trae solo `js/landing.js`). Son **3 archivos** y reemplazan a los del mismo nombre. Confirma con «Commit changes». **Súbelos los 3 a la vez**: el HTML y el JS llevan el mismo nombre de la oferta, y con solo uno el mensaje que te llega a WhatsApp diría «primera clase» mientras la página dice «valoración». **No hace falta subir** `styles.css`, las imágenes, `diag.js`, `links/`, `README.md`, `dist/` ni `build.py`: no cambiaron. Este ajuste parte de la versión publicada el 17 de diciembre de 2026 (commit `37e593d`): si `main` cambió desde entonces, avísame antes de subirlo, porque subirlo tal cual pisaría ese cambio.
+
 > **Para subir la V7.0 (como siempre: GitHub y Vercel publica solo):** en el repositorio `Arjuna-Developer/Arjuna-Fit`, rama `main`, «Add file › Upload files». Del paquete (carpeta `subir`) arrastra lo que hay adentro, no esa carpeta en sí: `index.html`, `LEEME.md` y la carpeta `assets` (con `css/styles.css` y `js/landing.js`). Son **4 archivos** y reemplazan a los del mismo nombre. Confirma con «Commit changes». **Súbelos los 4 a la vez**: el HTML, el CSS y el JS de la V7.0 se necesitan entre sí, y con solo uno la página queda a medias. **No hace falta subir** `diag.js`, las imágenes, `links/`, `README.md`, `dist/` ni `build.py`: no cambiaron.
 
 > **Actualización (28 de octubre de 2026):** arjunafit.com se publica con la **Opción B** (GitHub → Vercel, `index.html` + `assets/`). La Opción A ya no aplica.
@@ -47,19 +49,21 @@ Si la copias al repositorio `Arjuna-Developer/Arjuna-Fit`, `styles.css` y `landi
 
 ---
 
-## V7.0 · Entrenar 1:1 con Arju y primera clase gratuita (noviembre de 2026)
+## V7.0 · Entrenar 1:1 con Arju y valoración gratuita (noviembre de 2026)
 
-**En una frase:** la página es la misma (mismo diseño, mismas animaciones, misma paleta y las mismas 10 secciones), pero ahora lleva a una sola acción: **pedir tu primera clase personalizada con Arju, gratuita y sin compromiso de compra**. La App ArjunaFit sigue en su propia sección, sin cambios.
+> **Nota sobre el nombre (19 de diciembre de 2026):** cuando se hizo la V7.0, la oferta se llamaba «primera clase gratuita». Desde el ajuste de redacción se llama **«valoración gratuita»** en toda la página (pedido tuyo: «clase gratis» comprometía demasiado). Este apartado ya la nombra así.
+
+**En una frase:** la página es la misma (mismo diseño, mismas animaciones, misma paleta y las mismas 10 secciones), pero ahora lleva a una sola acción: **pedir tu valoración personalizada con Arju, gratuita y sin compromiso de compra**. La App ArjunaFit sigue en su propia sección, sin cambios.
 
 ### Qué cambió
 
-- **Mensaje y botones.** El hero, el header, el botón fijo, «Lo que anhelas», las preguntas frecuentes y el formulario hablan de entrenar con Arju y de la primera clase (tabla «Botones por lugar»).
+- **Mensaje y botones.** El hero, el header, el botón fijo, «Lo que anhelas», las preguntas frecuentes y el formulario hablan de entrenar con Arju y de la valoración (tabla «Botones por lugar»).
 - **Cuatro experiencias por objetivo:** A glúteos, B bajar de peso, C bienestar abdominal y D aumento de peso y masa muscular. Cada una ajusta el hero, el ciclo, «Lo que anhelas», la línea de Arju («Con Arju aprendes…»), los beneficios 1 y 3, el tercer camino, las preguntas frecuentes, un consejo, el formulario, el resumen y la votación. Todos esos textos están en `SEG` (`index.html`, bloque 1.1b).
 - **«Lo que anhelas»** (antes «¿Te suena familiar?»): al tocar una frase aparece una explicación corta, y la pista de abajo cambia según lo marcado.
 - **Una votación pequeña** sobre futuros retos, al final de la sección de la app (es lo único que se añadió ahí).
 - **Seis eventos nuevos** en el `dataLayer` (ver «Analítica»).
 - **Testimonios:** solo ortografía, tildes y concordancia («adbomen» → «abdomen», «1 meses» → «1 mes»). Las frases, los nombres y las fotos son los mismos.
-- **Buscadores y enlace compartido:** `<title>`, descripción, textos de Open Graph y datos estructurados hablan de entrenamiento 1:1 y primera clase gratuita. El FAQ de los datos estructurados es exactamente el de las 5 preguntas fijas que se ven siempre.
+- **Buscadores y enlace compartido:** `<title>`, descripción, textos de Open Graph y datos estructurados hablan de entrenamiento 1:1 y valoración gratuita. El FAQ de los datos estructurados es exactamente el de las 5 preguntas fijas que se ven siempre.
 
 ### Qué NO cambió
 
@@ -67,42 +71,89 @@ Si la copias al repositorio `Arjuna-Developer/Arjuna-Fit`, `styles.css` y `landi
 - La sección de la app (`#oferta`): su HTML es idéntico al de la v6, salvo el bloque de la votación, añadido al final (una prueba automática lo comprueba).
 - Los 4 botones de objetivo («Aumentar de peso», «Bajar de peso», «Crecer glúteos» y «Desinflamar abdomen») y sus valores en el formulario: así no se rompen los anuncios que ya corren. El texto del hero de cada objetivo sí cambió (tabla en «Mi objetivo (selector del hero)»).
 - El video «Conoce a Arju» (sigue en «Próximamente» hasta que pegues el ID), el atajo `?m=`, el Pixel de Meta (solo `PageView`) y el WhatsApp del negocio.
-- **De la clase gratuita no se escribió nada que no esté definido:** ni duración, ni formato, ni disponibilidad, ni condiciones (solo que el día, la hora y cómo se hará se coordinan por WhatsApp). Tampoco hay cupos, listas de espera, descuentos ni fechas límite.
+- **De la valoración gratuita no se escribió nada que no esté definido:** ni duración, ni formato, ni disponibilidad, ni condiciones (solo que el día, la hora y cómo se hará se coordinan por WhatsApp). Tampoco hay cupos, listas de espera, descuentos ni fechas límite.
+
+### Ajuste de redacción (diciembre de 2026)
+
+Se ajustó la redacción de toda la página con el método de las skills `comprension-lectora` y `redaccion-comunicacion` (Cassany, Minto, Heath), siguiendo una hoja de estilo con tu voz: tuteo, palabras llanas, frases cortas, sin presión. Parte de la versión publicada el 17 de diciembre de 2026 (commit `37e593d`, con el selector de país en el formulario). Cambian 3 archivos: `index.html`, `assets/js/landing.js` (solo 2 mensajes de WhatsApp y 3 comentarios) y este `LEEME.md`. No cambiaron `styles.css`, las imágenes ni los enlaces. El diseño, los 4 objetivos, los valores del formulario, el selector de país y los teléfonos son los mismos.
+
+- **76 de los 401 textos de la página.** Los otros 325 ya se leían bien o son tuyos y no se tocan (marca, testimonios, atributos técnicos). De los 76, **32 son solo de forma** (frases de más de 30 palabras partidas, una referencia poco clara, mayúsculas) y **44 cambian el sentido**: 36 por el nombre de la oferta y 8 por otros motivos (tabla de abajo).
+- **Nombre de la oferta (pedido tuyo, 19 de diciembre).** Se llama **«valoración gratuita»**, no «clase gratis»: «clase» comprometía demasiado. Todos los botones que la piden dicen **«Quiero mi valoración gratuita»**. Antes había tres nombres: «Quiero entrenar con Arju» (header, «Lo que anhelas» y final de las preguntas), «Quiero empezar con Arju» (sección de la app) y «Quiero mi primera clase gratuita» (hero, formulario y botón fijo). Se mantienen «gratuita» y «sin compromiso de compra»; se quita «primera», porque una valoración es una sola. «Enviar mis respuestas a Arju por WhatsApp» y «Escríbele a Arju por WhatsApp» siguen siendo distintos a propósito.
+- **Qué incluye la valoración: no se escribió nada.** Ni duración, ni formato (presencial o videollamada), ni si se entrena o solo se conversa: no está definido (ver «Antes de publicar, confirma»).
+- **Los 4 objetivos.** Se parten frases largas y se aclaran referencias (26 textos) sin cambiar qué afirman ni sus cautelas («suele», «puede», «una posible explicación», «como criterio de programación»). No se agregó ningún dato, cifra ni fuente.
+- **Pilares de la app.** «Nutrición & Macros», «Rutinas Guiadas», «Control de Progreso» e «IA Coaching & Arju 1:1» pasan a minúscula y con «y»: «Nutrición y macros», «Rutinas guiadas», «Control de progreso» y «Coach IA y Arju 1:1» (como ya dice la maqueta del teléfono).
+- **Preguntas frecuentes.** «¿Cómo es mi valoración con Arju?» y su respuesta se leen más fácil. «¿Dónde entreno?» ahora incluye «al aire libre», como el formulario. El dato estructurado (JSON-LD) de esas preguntas se actualizó igual.
+- **Selector de país del formulario.** Sus 4 textos («País ▾», «Elige tu país», su `aria-label` y «Tu número») se revisaron: se entienden y no se tocaron.
+
+**Los 44 cambios de sentido (el informe de cambios los trae uno por uno; aquí, agrupados):**
+
+| Dónde | Antes | Ahora | Por qué |
+|---|---|---|---|
+| **El nombre de la oferta, en 36 textos:** botones, hero, «Los 3 caminos», preguntas frecuentes, formulario, «Qué pasa después», textos para buscadores y para compartir el enlace, y los 3 textos de cada objetivo que la nombran | «primera clase gratuita»; en 4 botones, «Quiero entrenar con Arju» o «Quiero empezar con Arju»; el título del formulario decía «Tu primera experiencia personalizada con Arju» | «valoración gratuita»; en todos los botones, «Quiero mi valoración gratuita»; el título dice «Tu valoración personalizada con Arju» | Pedido tuyo (19 de diciembre): «clase gratis» comprometía demasiado. Se quita «primera» porque una valoración es una sola. |
+| Etiqueta (`aria-label`) del formulario (una de las 36) | «Reservar tu primera clase gratuita con Arju» | «Pedir tu valoración gratuita con Arju» | La página no agenda: la valoración se coordina por WhatsApp. |
+| Mensajes y enlaces de WhatsApp (4, fuera de los 36) | «…mi primera clase gratuita» | «…mi valoración gratuita» | Lo que te llega a WhatsApp dice lo mismo que la página. |
+| Votación de abdomen y de aumento de masa muscular | «…en un reto de…» | «…en un futuro reto de…» | El reto aún no existe; glúteos y bajar de peso ya decían «futuro». |
+| «Conoce a Arju» (texto bajo el video) | «…por qué lo eliges…» | «…por qué lo elige…» | Mezclaba personas: no se sabía quién elige el ejercicio. Se asume que es Arju. |
+| «Así es entrenar directamente con Arju», tarjeta 1 (título) | «Postura corregida» | «Técnica revisada» | El título prometía un resultado; el texto dice que Arju revisa la técnica y la explica. |
+| Misma sección, tarjeta 2 (título) | «Motivación directa» | «Acompañamiento directo» | Tu marca dice «el problema no es la motivación». |
+| Misma sección, tarjeta 2 (texto) | «…te empuja cuando no tienes ganas…» | «…te acompaña cuando no tienes ganas…» | «Empuja» suena a presión; tu marca dice «sin presión». |
+| Votación (texto de arriba) | «…tu opinión nos ayuda a decidir qué experiencias desarrollar.» | «…queremos saber qué experiencias te gustaría ver.» | Hoy el voto no se guarda en ningún servidor: no se puede decir que ayuda a decidir. |
+| Pregunta «¿Dónde entreno?» | «casa o gimnasio» | «en casa, en el gimnasio o al aire libre» | El formulario ya ofrece «Aire libre». |
+
+**Pendientes de confirmar con Arju (no se inventó ningún dato):**
+
+- **Qué incluye la valoración:** cuánto dura, si es presencial o por videollamada y si se entrena o solo se conversa y se mira tu punto de partida. Dos frases se escribieron pensando en una clase y quizá no apliquen: «Conoce cómo es entrenar directamente conmigo» y «te explico qué haces, por qué y cómo ajustarlo a ti» (en las preguntas frecuentes, en el formulario y en las versiones por objetivo).
+- «Más del 80 % lista» (el dato interno es 80–85 %) y su etiqueta `aria-label` deben decir lo mismo.
+- «Llegan en enero de 2027» es una fecha prometida: si es una meta, sería «se prevé que lleguen en enero de 2027».
+- «Quien empieza hoy…» y Miembro Fundadora: ¿«hoy» es un plazo?, ¿qué incluye?, ¿«Lugar en el primer reto» es un cupo limitado?
+- «¿Y si pago y no funciona?» no habla de devolución; no se inventó ninguna política.
+- «Tus datos están seguros y solo se usan para contactarte»: la página tiene el Pixel de Meta (solo `PageView`). ¿Algo más recibe el nombre o el número?
+- El voto: para que «queremos saber» sea cierto hay que conectarlo (`voteEndpoint`) o esconderlo (`voteShow = false`).
+- «Por qué lo elige» (Conoce a Arju): se asumió que es Arju quien elige los ejercicios. Y «al aire libre»: ¿Arju también adapta las rutinas a ese lugar?
+- «Diferenciar la hinchazón de la grasa» (abdomen): los libros no dan un criterio casero para distinguirlas (guía §2.7, hueco 2).
+- Bajar de peso: «lo han mantenido» se aclaró como el peso que bajaron; ¿es lo que querías decir? Las cifras «al menos un 1 % y hasta un 2 %» y «cada 2 a 12 semanas» se dejaron tal cual: la página no cita de qué libro salen.
+- Aumento de peso: «esa sensación se pasa» no lleva cautela. No se tocó.
+- La descripción de la organización en los datos estructurados habla de inteligencia artificial y «reducir el abandono»; `areaServed` dice solo Colombia.
+- Voz mezclada: el consejo final y el formulario hablan como Arju («Escríbeme»); el resto habla de Arju en tercera persona.
+- Testimonio de Nancy («En un mes…»): menciona un plazo. No se tocó.
+- `og.jpg` (la imagen que aparece al compartir el enlace) dice «Asesoría 1:1 con Arju + App ArjunaFit» y no nombra la valoración. No se tocó.
+- `styles.css` tiene 3 comentarios que todavía citan el nombre anterior de la oferta o de un botón (hacia las líneas 377, 391 y 3886). Son solo comentarios: no se ven y ese archivo no se sube.
+
 
 ### Botones por lugar
 
 | Lugar | Texto | Evento |
 |---|---|---|
-| Header (`#hcta`) | Quiero entrenar con Arju | `top_cta` |
-| Hero | Quiero mi primera clase gratuita | `p1_hero_cta` |
-| «Lo que anhelas» (`#qcta`) | Quiero entrenar con Arju | `p1_quiz_cta` |
+| Header (`#hcta`) | Quiero mi valoración gratuita | `top_cta` |
+| Hero | Quiero mi valoración gratuita | `p1_hero_cta` |
+| «Lo que anhelas» (`#qcta`) | Quiero mi valoración gratuita | `p1_quiz_cta` |
 | «Lo que anhelas» (`#qsend`) | Enviar mis respuestas a Arju por WhatsApp | `p1_quiz_wa` |
-| Sección de la app | Quiero empezar con Arju (sin cambios) | `p2_cta` |
-| Final de las preguntas frecuentes | Quiero entrenar con Arju | `p2_end_cta` |
-| Formulario (`#fsub`) | Quiero mi primera clase gratuita | `form_submit` |
-| Botón fijo (`#dock`) | Quiero mi primera clase gratuita | `dock_cta` |
+| Sección de la app | Quiero mi valoración gratuita | `p2_cta` |
+| Final de las preguntas frecuentes | Quiero mi valoración gratuita | `p2_end_cta` |
+| Formulario (`#fsub`) | Quiero mi valoración gratuita | `form_submit` |
+| Botón fijo (`#dock`) | Quiero mi valoración gratuita | `dock_cta` |
 
-### Cómo llega una persona a la clase gratuita
+### Cómo llega una persona a la valoración gratuita
 
 1. Llega con un anuncio (con `?m=` abre directo en su objetivo) o por el enlace general (la página le pregunta «Mi objetivo es:»).
 2. Lee la página de su objetivo y puede tocar «Lo que anhelas».
-3. Toca «Quiero mi primera clase gratuita» (o «Quiero entrenar con Arju»), que baja al formulario. Ahí pone su nombre y su WhatsApp; objetivo, lugar y horario son opcionales y ya vienen elegidos.
-4. Se abre WhatsApp (573209497919) con el mensaje escrito: «Hola Arju 👋 Soy … Quiero mi primera clase gratuita. Objetivo: … Lugar: … Horario: … Mi WhatsApp: …» (si marcó frases en «Lo que anhelas», se añade «Lo que anhelo (N de 4): …»).
-5. **Arju responde y coordina por WhatsApp.** La página no agenda nada: hasta que Arju confirme no hay clase reservada. Por eso `booking_started` quiere decir «pidió la clase», no «tiene clase».
+3. Toca «Quiero mi valoración gratuita» (todos los botones que la piden se llaman así), que baja al formulario. Ahí pone su nombre y su WhatsApp; objetivo, lugar y horario son opcionales y ya vienen elegidos.
+4. Se abre WhatsApp (573209497919) con el mensaje escrito: «Hola Arju 👋 Soy … Quiero mi valoración gratuita. Objetivo: … Lugar: … Horario: … Mi WhatsApp: …» (si marcó frases en «Lo que anhelas», se añade «Lo que anhelo (N de 4): …»).
+5. **Arju responde y coordina por WhatsApp.** La página no agenda nada: hasta que Arju confirme no hay nada reservado. Por eso `booking_started` quiere decir «pidió la valoración», no «tiene valoración».
 
 ### «Lo que anhelas» (cómo funciona)
 
 - Cuatro frases (`data-o="q1"` a `"q4"`). Las dos primeras hablan de claridad (grupo A) y las dos últimas de cambios y confianza (grupo B) (`data-g`).
 - Al tocar una, debajo aparece lo que se aprende (`#ql`, textos `l1` a `l4` de `SEG`). Sin objetivo elegido salen cuatro textos generales (`COPY.quiz.lessons`, en `landing.js`).
 - La línea de abajo (`#sm`) cambia según lo marcado: solo claridad (`mA`), solo cambios (`mB`) o ambas (`mAB`). Sin nada marcado vuelve la pista inicial.
-- Con algo marcado aparecen «Quiero entrenar con Arju» (baja al formulario) y «Enviar mis respuestas a Arju por WhatsApp».
-- Lo marcado se recuerda solo durante la visita (`sessionStorage`) y viaja en el mensaje de WhatsApp («Marqué N de 4 cosas que anhelo: … Mi objetivo: … Quiero entrenar contigo y conocer mi primera clase gratuita»). No se guarda en ningún servidor.
+- Con algo marcado aparecen «Quiero mi valoración gratuita» (baja al formulario) y «Enviar mis respuestas a Arju por WhatsApp».
+- Lo marcado se recuerda solo durante la visita (`sessionStorage`) y viaja en el mensaje de WhatsApp («Marqué N de 4 cosas que anhelo: … Mi objetivo: … Quiero entrenar contigo y conocer mi valoración gratuita»). No se guarda en ningún servidor.
 
 ### Preguntas frecuentes y consejo
 
-- **Orden:** primero «¿Cómo es mi primera clase con Arju?», luego las del objetivo (`faq` en `SEG`, dentro de `#faq-box`: 5 para glúteos, bajar de peso y aumento de peso; 4 para bienestar abdominal) y después las fijas («¿Y si no tengo tiempo?», «¿Dónde entreno?», «¿Y si falto una semana?», «¿Y si pago y no funciona?»).
+- **Orden:** primero «¿Cómo es mi valoración con Arju?», luego las del objetivo (`faq` en `SEG`, dentro de `#faq-box`: 5 para glúteos, bajar de peso y aumento de peso; 4 para bienestar abdominal) y después las fijas («¿Y si no tengo tiempo?», «¿Dónde entreno?», «¿Y si falto una semana?», «¿Y si pago y no funciona?»).
 - **Datos estructurados:** el FAQ del `<head>` (JSON-LD) repite solo las 5 fijas, que se ven siempre. Las del objetivo se escriben al elegir, así que no están en el HTML que lee un buscador.
-- **Consejo («Un consejo para ti», `#tip`):** al final de las preguntas frecuentes, un dato útil por objetivo (`tp`) y una invitación de Arju a la primera clase (`tc`). Sin objetivo elegido se ve el consejo general del HTML.
+- **Consejo («Un consejo para ti», `#tip`):** al final de las preguntas frecuentes, un dato útil por objetivo (`tp`) y una invitación de Arju a la valoración (`tc`). Sin objetivo elegido se ve el consejo general del HTML.
 
 ### Votación sobre futuros retos
 
@@ -196,11 +247,11 @@ Cada texto sale de la guía v4 (`guia-pagina-por-objetivo.md`, en el Project; §
 
 ### Después de subir (5 minutos)
 
-1. Abre arjunafit.com en una ventana de incógnito y en tu celular: debe verse «Entrena con un plan pensado para ti, directamente con Arju» y el botón «Quiero mi primera clase gratuita».
+1. Abre arjunafit.com en una ventana de incógnito y en tu celular: debe verse «Entrena con un plan pensado para ti, directamente con Arju» y el botón «Quiero mi valoración gratuita».
 2. Prueba `arjunafit.com/?m=gluteos`, `?m=bajar`, `?m=abdomen` y `?m=subir`: cada uno abre directo en su objetivo.
 3. Toca una frase de «Lo que anhelas»: debe aparecer su explicación debajo.
 4. Baja a la sección de la app: se ve como siempre, y debajo de ella la votación (solo con un objetivo elegido).
-5. Llena el formulario con tu número: WhatsApp debe abrirse con el mensaje «Quiero mi primera clase gratuita».
+5. Llena el formulario con tu número: WhatsApp debe abrirse con el mensaje «Quiero mi valoración gratuita».
 6. Comparte el enlace por WhatsApp o Instagram: la imagen de la vista previa todavía es la de la oferta anterior (ver «Antes de publicar, confirma»).
 
 ---
@@ -213,13 +264,13 @@ Cada texto sale de la guía v4 (`guia-pagina-por-objetivo.md`, en el Project; §
 - **Ya no existe «Reescribe tus excusas».** Se quitó la sección, su código y su estilo, y también el conteo de excusas en el resumen y en el mensaje de WhatsApp.
 - **«Mi objetivo es:» (hero).** Es lo primero que se le pregunta a la persona. Elige Aumentar de peso, Bajar de peso, Crecer glúteos o Desinflamar abdomen y el hero, el ciclo, «Lo que anhelas», la línea de Arju, los beneficios, «Los 3 caminos», las tarjetas, las preguntas frecuentes, un consejo, la votación y el formulario se ajustan a ese objetivo. Todo el detalle está en «Mi objetivo (selector del hero)» y en «V7.0».
 - **Ya no está la pantalla «Tu hora con Arju + la App ArjunaFit» (2.1).** Se quitó entera: la etiqueta «Para ti, que quieres…», el título, el texto y su botón. El paso 2 empieza ahora directo con «Entrenar directamente con Arju lo cambia todo» (2.2), que heredó la etapa «Con claridad» del header; desde ahí el botón fijo acompaña. La numeración de los bloques se conserva (no hay 2.1).
-- **«Lo que anhelas» (cuestionario).** Cuatro frases para tocar. Al tocar una aparece debajo una explicación corta de lo que se aprende, y la pista de abajo se ajusta a lo marcado. Con algo marcado aparecen «Quiero entrenar con Arju» y «Enviar mis respuestas a Arju por WhatsApp». Lo marcado viaja en el mensaje de WhatsApp. Detalle en «V7.0».
-- **Ya no hay claves escondidas ni «guía del éxito».** Se quitaron los 5 ✦, el contador del header, el aviso y la sección 2.7. Las preguntas frecuentes terminan con el botón «Quiero entrenar con Arju» (desde la V7.0; antes decía «Quiero empezar con Arju»).
+- **«Lo que anhelas» (cuestionario).** Cuatro frases para tocar. Al tocar una aparece debajo una explicación corta de lo que se aprende, y la pista de abajo se ajusta a lo marcado. Con algo marcado aparecen «Quiero mi valoración gratuita» y «Enviar mis respuestas a Arju por WhatsApp». Lo marcado viaja en el mensaje de WhatsApp. Detalle en «V7.0».
+- **Ya no hay claves escondidas ni «guía del éxito».** Se quitaron los 5 ✦, el contador del header, el aviso y la sección 2.7. Las preguntas frecuentes terminan con el botón «Quiero mi valoración gratuita» (desde el ajuste de redacción de diciembre de 2026; antes decía «Quiero entrenar con Arju» y, antes de la V7.0, «Quiero empezar con Arju»).
 - **Etapa de tu camino (header).** Debajo de «Paso X de 3» cambia una frase al avanzar: Con dudas, Te reconoces, Conoces a Arju, Con claridad, Con confianza, Con decisión, Lista para empezar. Cada frase sale de `data-evo` en la sección que corresponde.
 - **Ciclo que se rompe.** Un botón vuelve a encender los 30 días que se apagan al bajar.
-- **Resumen antes del formulario (`#rc`).** Cierra el recorrido: «Tu primera clase, pensada para ti.» Con un objetivo elegido, la frase lo nombra (clave `rc` de `SEG`; por ejemplo «Tu objetivo: crecer tus glúteos.»).
-- **Botón fijo «Quiero mi primera clase gratuita».** Solo aparece ya dentro de la oferta (paso 2), cuando no hay otro botón dorado a la vista y el formulario aún no se ve. En el celular es una barra abajo, al alcance del pulgar (`#dock`); en pantallas anchas (desde 760 px) y en celulares acostados el botón está dentro del header (`#hcta`, «Quiero entrenar con Arju»).
-- **Formulario.** Es la forma de pedir la primera clase gratuita («Tu primera experiencia personalizada con Arju»; botón «Quiero mi primera clase gratuita»). Pide solo lo necesario arriba (nombre y WhatsApp); objetivo, lugar y horario son opcionales y vienen con una opción ya elegida. Revisa los datos antes de enviar, explica cada error junto al campo y, al enviar, cambia el botón a «Abriendo WhatsApp…» y abre el chat con el mensaje escrito. En WhatsApp se elige el país del número y se escribe el número nacional. También se puede pegar el número internacional con `+` o `00`. Para países que no aparecen en la lista, elige «Otro país» y escribe el número completo con `+`. El destino sigue siendo el WhatsApp de ArjunaFit.
+- **Resumen antes del formulario (`#rc`).** Cierra el recorrido: «Tu valoración, pensada para ti.» Con un objetivo elegido, la frase lo nombra (clave `rc` de `SEG`; por ejemplo «Tu objetivo: crecer tus glúteos.»).
+- **Botón fijo «Quiero mi valoración gratuita».** Solo aparece ya dentro de la oferta (paso 2), cuando no hay otro botón dorado a la vista y el formulario aún no se ve. En el celular es una barra abajo, al alcance del pulgar (`#dock`); en pantallas anchas (desde 760 px) y en celulares acostados el botón está dentro del header (`#hcta`, «Quiero mi valoración gratuita»).
+- **Formulario.** Es la forma de pedir la valoración gratuita («Tu valoración personalizada con Arju»; botón «Quiero mi valoración gratuita»). Pide solo lo necesario arriba (nombre y WhatsApp); objetivo, lugar y horario son opcionales y vienen con una opción ya elegida. Revisa los datos antes de enviar, explica cada error junto al campo y, al enviar, cambia el botón a «Abriendo WhatsApp…» y abre el chat con el mensaje escrito. En WhatsApp se elige el país del número y se escribe el número nacional. También se puede pegar el número internacional con `+` o `00`. Para países que no aparecen en la lista, elige «Otro país» y escribe el número completo con `+`. El destino sigue siendo el WhatsApp de ArjunaFit.
 - **Indicativo en los anuncios.** Agrega `?pais=ES` para España, `?pais=MX` para México o `?pais=CO` para Colombia. Si el enlace ya tiene un objetivo, usa `&` como en `https://www.arjunafit.com/?m=gluteos&pais=ES`. Funciona con los 22 códigos del menú. La persona puede cambiar la selección. Si falta el parámetro o el código se desconoce, el selector muestra «País». El formulario revisa el formato y no comprueba si la cuenta de WhatsApp existe.
 - **Cristal (glassmorphism).** Las tarjetas, el marco del video, la barra de avance de la app y las fotos usan el mismo cristal. Los valores están en 01 · TOKENS (`--gl-*`) y las reglas en 20 · CRISTAL. Con «reducir transparencia» activado en el dispositivo, se vuelven sólidas.
 
@@ -242,7 +293,7 @@ Sin elegir nada (o con JavaScript apagado) se ve la página general: «Entrena c
 
 - **Qué se ajusta.** Hero: frase de arriba, título y bajada. Ciclo (1.2). «Lo que anhelas»: las 4 frases, lo que se aprende al tocar cada una y el mensaje de abajo. Línea de Arju (`ar`, en «Conoce a Arju»). Beneficios (2.2): el 1 y el 3. Votación (al final de la sección de la app). «Los 3 caminos» (2.5): el tercero. Preguntas frecuentes (2.6): las del objetivo y el consejo. Formulario: la bajada y el resumen `#rc`; además el objetivo llega elegido en el formulario y el mensaje de WhatsApp del cuestionario dice «Mi objetivo: …». En `index.html` cada elemento lleva `data-o="nombre"` y los textos están en `SEG`.
 - **Tarjetas de alumnas (2.3).** En «Crecer glúteos» pasa primero la de Dayana G. y en «Desinflamar abdomen» la de Nancy R. (`order` en `SEG`). Para aumentar y bajar de peso todavía no hay testimonio propio: se ve el orden de siempre.
-- **Antes y después de elegir.** Antes de elegir, lo primero a la vista es la pregunta con sus 4 botones; el botón «Quiero mi primera clase gratuita» queda debajo (en varios celulares, apenas pasado el borde de la pantalla; igual o más arriba que en la v6). Al elegir, el hero muestra solo el botón elegido (con ✓) y «Cambiar», y el botón principal vuelve a quedar a la vista.
+- **Antes y después de elegir.** Antes de elegir, lo primero a la vista es la pregunta con sus 4 botones; el botón «Quiero mi valoración gratuita» queda debajo (en varios celulares, apenas pasado el borde de la pantalla; igual o más arriba que en la v6). Al elegir, el hero muestra solo el botón elegido (con ✓) y «Cambiar», y el botón principal vuelve a quedar a la vista.
 - **Se recuerda** mientras dure la visita (`sessionStorage`, clave `obj`): al recargar o volver arriba, la página sigue en su objetivo. «Cambiar» reabre los 4 botones.
 - **Atajo `?m=` para anuncios.** `arjunafit.com/?m=subir`, `?m=bajar`, `?m=gluteos` y `?m=abdomen` abren la página ya en ese objetivo, sin preguntar. Manda `?m=` sobre lo recordado, y lo recordado sobre la pregunta. Una palabra que no esté en la lista se ignora y no borra lo recordado.
 - **Sin parpadeo.** El `<head>` esconde el hero un instante (clase `mw` en `<html>`) hasta que el bloque 1.1b lo ajusta; si algo fallara, se muestra solo a los 1,5 s.
@@ -253,7 +304,7 @@ Sin elegir nada (o con JavaScript apagado) se ve la página general: «Entrena c
 - **Palabras que acepta `?m=`** (con o sin tildes, mayúsculas o minúsculas): subir, aumentar, masa, musculo, subirdepeso, aumentardepeso → subir; bajar, perder, grasa, bajardepeso, perderpeso → bajar; gluteos, gluteo, glute, glutes → gluteos; abdomen, abdominal, abdominales, pancita, panza, barriga, vientre, desinflamar → abdomen.
 - **Diagnóstico.** `arjunafit.com/?diag` (o `?m=gluteos&diag`): el panel dice qué objetivo leyó, de dónde (selector, enlace o memoria) y si el selector está activo.
 - **Opciones del formulario.** Bajar de peso, Aumentar de peso, Crecer glúteos, Desinflamar abdomen y Salud y energía (antes: Perder grasa, Ganar músculo y Salud y energía).
-- **Mensaje de WhatsApp del cuestionario.** Sale en una línea y sin punto doble: «Hola Arju 👋 Marqué N de 4 cosas que anhelo: … | … Mi objetivo: …. Quiero entrenar contigo y conocer mi primera clase gratuita.» (`MESSAGES.quiz` en `landing.js`).
+- **Mensaje de WhatsApp del cuestionario.** Sale en una línea y sin punto doble: «Hola Arju 👋 Marqué N de 4 cosas que anhelo: … | … Mi objetivo: …. Quiero entrenar contigo y conocer mi valoración gratuita.» (`MESSAGES.quiz` en `landing.js`).
 
 ---
 
@@ -289,7 +340,7 @@ Sin elegir nada (o con JavaScript apagado) se ve la página general: «Entrena c
 | Texto del botón fijo | `index.html` | `<aside class="dock" id="dock">`, al final de `<main>` (el del header está en `<header class="top">`) |
 | Textos de la página para cada objetivo (hero, ciclo, «Lo que anhelas», línea de Arju, beneficios, tercer camino, preguntas frecuentes, consejo, formulario, resumen y votación) | `index.html` | 1.1b Mi objetivo → `SEG` |
 | Frases generales de «Lo que anhelas» (sin objetivo elegido) | `landing.js` | `COPY` → `quiz` |
-| Mensajes que llegan a tu WhatsApp (primera clase y «Lo que anhelas») | `landing.js` | `MESSAGES` → `form` y `quiz` |
+| Mensajes que llegan a tu WhatsApp (valoración y «Lo que anhelas») | `landing.js` | `MESSAGES` → `form` y `quiz` |
 | Esconder la votación o guardar los votos | `landing.js` | 01 · CONFIGURACIÓN → `voteShow` y `voteEndpoint` |
 | Qué tarjeta de alumna sale primero en cada objetivo | `index.html` | 1.1b Mi objetivo → `SEG` → `order` |
 | Título y subtítulo del video | `index.html` | 1.4 Conoce a Arju |
@@ -362,7 +413,7 @@ Con `form_start`, `form_error` y `form_submit` puedes medir cuántas personas em
 | `interaction_completed` | Cuando la persona hace algo con la experiencia. Una vez por tipo y objetivo en la visita | `tipo`: `objetivo` (lo eligió en el hero), `anhelos` (tocó una frase de «Lo que anhelas») o `voto` (votó) |
 | `experience_completed` | Definición provisional de la V7.0: tiene objetivo elegido y tocó al menos una frase de «Lo que anhelas». Una vez por objetivo y visita | — |
 | `challenge_vote_completed` | Votó en la votación de futuros retos | `opcion`: 1, 2 o 3 (el lugar de la opción, no su texto) |
-| `booking_started` | Envió el formulario con datos válidos (pidió la clase). **No es una reserva**: falta que Arju confirme por WhatsApp | — |
+| `booking_started` | Envió el formulario con datos válidos (pidió la valoración). **No es una reserva**: falta que Arju confirme por WhatsApp | — |
 | `whatsapp_clicked` | Tocó un enlace a WhatsApp de la página | `origen`: el botón (por ejemplo `p1_quiz_wa`) |
 
 **Todavía no se emiten** `reward_unlocked` y `booking_completed`: son de las etapas V7.1 y V7.3. Un clic a WhatsApp no es una reserva ni una venta.
@@ -378,10 +429,10 @@ Con `form_start`, `form_error` y `form_submit` puedes medir cuántas personas em
 **Decisiones tuyas (la página funciona sin ellas, pero conviene tomarlas):**
 
 - **Dónde guardar la votación.** Hoy el voto no se guarda en ningún servidor (ver «Votación sobre futuros retos»). Hay dos caminos: una función de Vercel (`/api/vote`) con algún almacenamiento, o una tabla en Supabase que solo acepte inserciones. Los dos necesitan tu aprobación, y si guardas algo conviene revisar la página de privacidad. Cuando exista la dirección, se pega en `voteEndpoint`; la página enviará `{ objetivo, opcion }` y nada más. Mientras tanto, la página no dice que el voto se registre.
-- **Conectar la analítica.** Hoy ningún evento llega a una herramienta. Si quieres medir «pidió la clase» (`booking_started`) o la votación, hay que conectar GA4, Meta u otra, y decidir qué se envía. Si prefieres no medir, tampoco se rompe nada.
-- **La clase gratuita: defínela y dime qué escribir.** La página no dice nada de su duración, formato (presencial o videollamada), disponibilidad ni condiciones, porque no están definidos; solo dice que el día, la hora y cómo se hará se coordinan por WhatsApp. Si quieres decirlo en la página, escríbelo tú y yo lo coloco.
+- **Conectar la analítica.** Hoy ningún evento llega a una herramienta. Si quieres medir «pidió la valoración» (`booking_started`) o la votación, hay que conectar GA4, Meta u otra, y decidir qué se envía. Si prefieres no medir, tampoco se rompe nada.
+- **La valoración gratuita: defínela y dime qué escribir.** La página no dice nada de su duración, formato (presencial o videollamada), qué incluye (si se entrena o solo se conversa), disponibilidad ni condiciones, porque no están definidos; solo dice que el día, la hora y cómo se hará se coordinan por WhatsApp. Dos frases se escribieron pensando en una clase y conviene revisarlas cuando lo definas: «Conoce cómo es entrenar directamente conmigo» y «te explico qué haces, por qué y cómo ajustarlo a ti». Si quieres decirlo en la página, escríbelo tú y yo lo coloco.
 - **El nombre del botón «Desinflamar abdomen».** Se dejó igual para que los anuncios sigan funcionando, pero el objetivo C se explica como «bienestar abdominal». La etiqueta aparece en el botón del hero, en la opción del formulario y en el mensaje de WhatsApp («Objetivo: desinflamar abdomen»). Si prefieres «Bienestar abdominal», son pocas líneas (el botón del hero, la opción del formulario y el `goal` de `SEG`; estos dos últimos tienen que ser iguales entre sí). Pídemelo y lo hago junto con sus pruebas.
-- **Imagen al compartir el enlace.** `assets/img/og.jpg` todavía dice «Asesoría 1:1 con Arju + App ArjunaFit». Hace falta una imagen nueva de 1200 × 630 px con el mensaje de la primera clase; se reemplaza el archivo. WhatsApp e Instagram pueden tardar en refrescar lo que ya tenían guardado.
+- **Imagen al compartir el enlace.** `assets/img/og.jpg` todavía dice «Asesoría 1:1 con Arju + App ArjunaFit». Si quieres que hable de la valoración gratuita, hace falta una imagen nueva de 1200 × 630 px; se reemplaza el archivo. WhatsApp e Instagram pueden tardar en refrescar lo que ya tenían guardado.
 
 **Testimonios (no los toqué más que la ortografía):**
 
@@ -393,8 +444,8 @@ Con `form_start`, `form_error` y `form_submit` puedes medir cuántas personas em
 **Revisiones antes de publicar:**
 
 - **Anuncios:** no hace falta cambiar los que ya corren: sin `?m=` la página pregunta el objetivo. Si les agregas `?m=` (así se salta la pregunta), cambiar el enlace de un anuncio activo puede mandarlo otra vez a revisión de Meta; si prefieres, duplica el anuncio con el enlace nuevo.
-- **Prueba en celular real:** abre arjunafit.com en tu celular (y, si puedes, desde un enlace dentro de Instagram): elige cada objetivo, toca «Lo que anhelas», vota, mira que «Quiero mi primera clase gratuita» siga a la vista y llena el formulario con tu número. Yo solo pude probar con Chromium emulando celulares, no con un Android, un iPhone ni el navegador de Instagram reales.
-- **Botón del hero en celulares pequeños.** Con un objetivo elegido (por ejemplo, al llegar desde un anuncio con `?m=`), el botón «Quiero mi primera clase gratuita» queda a la vista en los 5 celulares emulados (de 320 × 568 a 412 × 915) y con los 4 objetivos, pero con poco margen: en 360 × 740 queda a solo 1 a 8 px del borde de abajo, según el objetivo (en la v6 quedaba entre 12 y 49 px más arriba). En un celular real, con la barra del navegador, puede quedar apenas debajo del borde. Si quieres recuperar ese margen sin tocar el diseño, se acorta un poco el espaciado del hero en pantallas angostas; pídemelo.
+- **Prueba en celular real:** abre arjunafit.com en tu celular (y, si puedes, desde un enlace dentro de Instagram): elige cada objetivo, toca «Lo que anhelas», vota, mira que «Quiero mi valoración gratuita» siga a la vista y llena el formulario con tu número. Yo solo pude probar con Chromium emulando celulares, no con un Android, un iPhone ni el navegador de Instagram reales.
+- **Botón del hero en celulares pequeños.** Con un objetivo elegido (por ejemplo, al llegar desde un anuncio con `?m=`), el botón «Quiero mi valoración gratuita» queda a la vista en los 5 celulares emulados (de 320 × 568 a 412 × 915) y con los 4 objetivos, pero en los más bajos con poco margen: el caso más justo es 375 × 667 con glúteos (a 7 px del borde de abajo) y en 360 × 740 queda a 13 a 20 px, según el objetivo (en la versión publicada el 17 de diciembre quedaba a 1 a 8 px: el botón medía 68 px, dos líneas, y ahora mide 56 px, una línea). En un celular real, con la barra del navegador, puede quedar apenas debajo del borde. Si quieres ganar más margen sin tocar el diseño, se acorta un poco el espaciado del hero en pantallas angostas; pídemelo.
 - **Video:** pega el ID de YouTube en `youtubeId`. Mientras esté vacío, el marco dice «Próximamente».
 - **Sección de la app:** no se tocó. Revisa por tu cuenta que «Más del 80 % lista» y «Técnica en video» siguen siendo ciertos, como antes.
 - **Precio y garantía:** la página no los menciona a propósito (no hay cifras inventadas). Se hablan por WhatsApp.
@@ -419,6 +470,22 @@ Con `form_start`, `form_error` y `form_submit` puedes medir cuántas personas em
 - Los textos nuevos de la V7.0 miden entre 7,7:1 y 19:1 de contraste (medido sobre los píxeles reales, con el fondo ya estable). Con «reducir movimiento» no hay animación en el recuadro de lo aprendido, en el agradecimiento ni en las opciones de la votación.
 
 ---
+
+## Qué se comprobó en el ajuste de redacción (diciembre de 2026)
+
+Se repitieron las pruebas de la V7.0 sobre los archivos nuevos (`index.html` y `landing.js` cambiados; `styles.css` igual), a partir de la versión publicada el 17 de diciembre (commit `37e593d`). Se sirvieron desde una copia local y se usó Chromium emulando celulares, tabletas y PC. Solo se adaptaron las pruebas que citaban un nombre anterior (los botones y la oferta, los títulos de los pilares de la app), la que compara `#oferta` con la base (el archivo publicado ahora tiene otro formato de espacios) y las del formulario (ahora hay que elegir el país antes de escribir el número). Cada adaptación está declarada en la tabla de abajo.
+
+| Área | Cómo se comprobó | Resultado |
+|---|---|---|
+| Código y contenido | Las 148 de la V7.0 (adaptadas donde citaban el nombre anterior de un botón o de un pilar de la app, y para el formato del archivo publicado: cada cambio declarado debe aparecer una sola vez y el nombre anterior ya no debe aparecer) y las nuevas de este ajuste: la página ya no dice «primera clase», «clase gratuita» ni «clase gratis»; sí dice «valoración gratuita»; los mensajes de WhatsApp dicen lo mismo que la página; y lo que dice este LEEME | 167 de 167 |
+| Sintaxis | Los 3 scripts en línea de `index.html`, en JavaScript antiguo (ES5), y `landing.js` en ES2017 | Sin errores (3 scripts en línea en ES5; `landing.js` en ES2017) |
+| Funcionamiento en navegador | Las 378 de la V7.0, adaptadas al nombre nuevo de los botones y del mensaje de WhatsApp, y al selector de país (las pruebas del formulario eligen Colombia antes de escribir el número) | 378 de 378 |
+| Diseño | Las 448 de la V7.0, sin ninguna adaptación, en los mismos 10 tamaños de pantalla | 448 de 448 |
+| Botón del hero | Posición con cada objetivo elegido, en 5 tamaños de celular | A la vista en los 20 casos |
+| Revisión visual | 26 capturas con Chromium: celular de 390, 360 y 320 px de ancho (el hero, el botón de «Lo que anhelas», el botón de la app, la pregunta «¿Cómo es mi valoración con Arju?», el final de las preguntas frecuentes, el formulario arriba y el botón del formulario), la barra fija del celular y el encabezado en celular acostado, tableta y PC. Con código se midió cada botón de la oferta (ancho, alto, recortes y desborde horizontal) y a ojo se miraron 14 de las 26 | Sin desborde horizontal ni recortes en ninguna. El botón cabe en una línea desde 390 px; en 360 px solo el del formulario pasa a dos líneas y en 320 px lo hacen todos (de 56 a 68 px de alto: la zona táctil no se pierde). En el encabezado, el botón y el indicador «Paso X de 3» ya se tocaban en la versión publicada y siguen igual |
+| Revisión de la redacción | Autorrevisión: leí los 76 textos cambiados con el informe de cambios, repasé la lista de control de redacción y corrí una comprobación automática sobre esos textos (que en los cambios de forma no cambien cifras ni cautelas, que no entre ninguna palabra de presión o de promesa nueva y que ninguna frase pase de 30 palabras). La prueba de código, además, busca en los archivos finales el nombre anterior de la oferta, también en los enlaces de WhatsApp | La comprobación automática marcó 3 alertas y las 3 resultaron falsas al leerlas; no encontré cambios de sentido sin declarar. Es una autorrevisión, no una revisión independiente (ver abajo) |
+
+**Lo que NO se hizo:** una revisión independiente de otra persona o de otro agente. Se intentó pedirla a otro agente dos veces y no se pudo completar (el servicio respondió que se había alcanzado el límite de uso); esta revisión la hice yo con la lista de control. Tampoco se probó en un Android, un iPhone ni el navegador interno de Instagram reales, ni con un lector de pantalla real, Lighthouse o axe-core (igual que en la V7.0). Y no se comprobó qué incluye la valoración (duración, formato, si se entrena): la página no lo dice y no lo inventé.
 
 ## Qué se comprobó en la V7.0 (noviembre de 2026)
 
