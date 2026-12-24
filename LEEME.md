@@ -5,7 +5,7 @@ El diseño y la lógica están separados del contenido para que cada cosa se enc
 
 **Versión:** V7.0 (noviembre de 2026), con la redacción ajustada en diciembre de 2026 (ver «Ajuste de redacción»): la página sigue siendo la misma (mismo diseño, animaciones, paleta y 10 secciones), pero ahora lleva a una sola acción: **la valoración gratuita con Arju**. Hay cuatro experiencias por objetivo (glúteos, bajar de peso, bienestar abdominal y aumento de peso y masa muscular), «Lo que anhelas» explica algo al tocar y se añadió una votación pequeña sobre futuros retos (ver «V7.0»). Viene de la v6 (noviembre de 2026: el hero pregunta «Mi objetivo es:» y se quitó la pantalla «Tu hora con Arju + la App ArjunaFit», la 2.1), de la auditoría final (octubre de 2026) y del arreglo para Android (28 de octubre de 2026; ver «Si en Android no se ven los efectos»). El informe de esa auditoría está al final de este archivo y es anterior a la v5, la v6 y la V7.0 (ver «Qué se comprobó en la V7.0» y «Qué se comprobó en la v6»).
 
-**Qué se publica:** la carpeta tal cual (`index.html` + `assets/`), desde GitHub a Vercel. La carpeta `dist/` (un solo archivo) quedó obsoleta: arjunafit.com no la sirve.
+**Qué se publica:** arjunafit.com publica la raíz del repositorio (`index.html` + `assets/`), desde GitHub a Vercel. Pero todo lo que está en el repositorio queda también accesible en su propia ruta: `www.arjunafit.com/dist/index.html` se abre (comprobado el 22 de diciembre de 2026). Por eso `dist/` (la misma página en un solo archivo) **tiene que ser siempre igual a la raíz**: se genera y se comprueba con `build.py`, nunca a mano (ver «Dist: regenerar y comprobar»). Esto corrige lo que decía este archivo antes («`dist/` obsoleta, no la regeneres»).
 
 ---
 
@@ -19,8 +19,8 @@ assets/js/diag.js                Panel de diagnóstico: solo se carga con arjuna
 assets/img/logo-arjunafit.webp   Logo redondo (favicon, header y teléfono)
 assets/img/og.jpg                Imagen que aparece al compartir el enlace (1200 x 630 px)
 assets/img/apple-touch-icon.png  Ícono al guardar la página en el iPhone (180 x 180 px)
-build.py                         OBSOLETO: ya no funciona con el index.html actual (falla desde antes de la V7.0); no lo uses
-dist/                            OBSOLETO: versión de un solo archivo; arjunafit.com publica index.html + assets/
+build.py                         Regenera y comprueba dist/ (`python3 build.py` la regenera; `python3 build.py --check` solo la comprueba)
+dist/                            La misma página en un solo archivo + las imágenes que pide. Se genera con build.py, nunca a mano. arjunafit.com no la usa, pero queda accesible en /dist/
 ```
 
 `styles.css` y `landing.js` empiezan con un índice. Cada sección tiene un título en mayúsculas; busca ese título para saltar a ella.
@@ -29,23 +29,15 @@ dist/                            OBSOLETO: versión de un solo archivo; arjunafi
 
 ## Cómo subirla
 
+> **Para subir la regeneración de `dist/` (22 de diciembre de 2026):** en el repositorio `Arjuna-Developer/Arjuna-Fit`, rama `main`, «Add file › Upload files». Del paquete (carpeta `subir`) arrastra lo que hay adentro, no esa carpeta en sí: `build.py`, `LEEME.md`, `README.md` y la carpeta `dist` (con todo lo que trae: `index.html`, `og.jpg`, `apple-touch-icon.png` y la carpeta `assets`). Reemplazan a los del mismo nombre y agregan los que faltaban. Confirma con «Commit changes». **No cambia nada de lo que ven las personas en arjunafit.com**: la página de la raíz (`index.html` y `assets/`) no se toca. Solo deja `dist/` igual a la página publicada y deja escrito cómo mantenerla así. Para comprobar que se subió bien: abre `arjunafit.com/dist/index.html`, elige «Ver código fuente» y la segunda línea debe decir `Origen: index.html 53844a9403ef · styles.css 0f299e0f7624 · landing.js a6fe4dda89e2`. Parte de la versión publicada el 21 de diciembre de 2026 (commit `72364a5`): si `main` cambió desde entonces, avísame antes de subirlo, porque subirlo tal cual pisaría ese cambio.
+
+> Las dos notas que siguen son de subidas anteriores, ya publicadas: no las repitas.
+
 > **Para subir el ajuste de redacción (diciembre de 2026):** en el repositorio `Arjuna-Developer/Arjuna-Fit`, rama `main`, «Add file › Upload files». Del paquete (carpeta `subir`) arrastra lo que hay adentro, no esa carpeta en sí: `index.html`, `LEEME.md` y la carpeta `assets` (trae solo `js/landing.js`). Son **3 archivos** y reemplazan a los del mismo nombre. Confirma con «Commit changes». **Súbelos los 3 a la vez**: el HTML y el JS llevan el mismo nombre de la oferta, y con solo uno el mensaje que te llega a WhatsApp diría «primera clase» mientras la página dice «valoración». **No hace falta subir** `styles.css`, las imágenes, `diag.js`, `links/`, `README.md`, `dist/` ni `build.py`: no cambiaron. Este ajuste parte de la versión publicada el 17 de diciembre de 2026 (commit `37e593d`): si `main` cambió desde entonces, avísame antes de subirlo, porque subirlo tal cual pisaría ese cambio.
 
 > **Para subir la V7.0 (como siempre: GitHub y Vercel publica solo):** en el repositorio `Arjuna-Developer/Arjuna-Fit`, rama `main`, «Add file › Upload files». Del paquete (carpeta `subir`) arrastra lo que hay adentro, no esa carpeta en sí: `index.html`, `LEEME.md` y la carpeta `assets` (con `css/styles.css` y `js/landing.js`). Son **4 archivos** y reemplazan a los del mismo nombre. Confirma con «Commit changes». **Súbelos los 4 a la vez**: el HTML, el CSS y el JS de la V7.0 se necesitan entre sí, y con solo uno la página queda a medias. **No hace falta subir** `diag.js`, las imágenes, `links/`, `README.md`, `dist/` ni `build.py`: no cambiaron.
 
-> **Actualización (28 de octubre de 2026):** arjunafit.com se publica con la **Opción B** (GitHub → Vercel, `index.html` + `assets/`). La Opción A ya no aplica.
-
-**Opción A · Archivos sueltos (OBSOLETA: ya no se usa; ver la actualización de arriba)**
-Arrastra juntos los **tres archivos de `dist/`**: `index.html`, `og.jpg` y `apple-touch-icon.png`.
-`index.html` trae el CSS, el JS y el logo adentro. Las dos imágenes tienen que quedar en la raíz del sitio: la página las pide como `/og.jpg` y `/apple-touch-icon.png`.
-Pruébala en una ventana de incógnito y en tu celular.
-
-> Cuidado: si el proyecto de Vercel ya tiene otras páginas o archivos (por ejemplo `privacidad.html`, `terminos.html` o las fotos de las alumnas), copia estos tres archivos **dentro** del proyecto en vez de reemplazarlo todo.
-
-**Opción B · Carpeta completa (por ejemplo, desde GitHub)**
-Sube `index.html` y la carpeta `assets/`. Las rutas son relativas: si subes solo `index.html` sin `assets/`, la página se verá sin estilos. Copia además `og.jpg` y `apple-touch-icon.png` a la raíz del sitio (están en `dist/` y en `assets/img/`).
-
-Si la copias al repositorio `Arjuna-Developer/Arjuna-Fit`, `styles.css` y `landing.js` reemplazan a los archivos del mismo nombre de la versión v10 (`assets/css/styles.css` y `assets/js/landing.js`). Ninguna página del repositorio los usa hoy, así que no se rompe nada.
+> **Cómo se publica (desde el 28 de octubre de 2026):** arjunafit.com sale de GitHub → Vercel con la raíz tal cual: `index.html` + `assets/`. Las «Opciones A y B» de versiones anteriores (arrastrar los tres archivos de `dist/`; copiar `og.jpg` y `apple-touch-icon.png` a la raíz del sitio) **ya no aplican**: esas dos imágenes ya están en `assets/img/` y la página las pide desde ahí (salvo una referencia antigua del logo en los datos estructurados; ver «Antes de publicar, confirma»). Las rutas son relativas: si subes `index.html` sin la carpeta `assets/`, la página se ve sin estilos. Los archivos que subas al repositorio reemplazan a los del mismo nombre.
 
 ---
 
@@ -366,8 +358,64 @@ Las fotos se piden a `https://arjunafit.com/assets/img/recomendaciones/1.png` ha
 
 ## Después de editar
 
-- Subes los archivos al repositorio y Vercel publica solo: no hay nada más que hacer.
-- `dist/` y `build.py` quedaron obsoletos (arjunafit.com publica `index.html` + `assets/`): **no regeneres `dist/`**.
+- Antes de subir: `python3 build.py` (regenera `dist/`) y luego `python3 build.py --check`: tiene que decir «DIST OK». Si dice «DIST DIFERENTE», no subas todavía (ver «Dist: regenerar y comprobar»).
+- Subes al repositorio lo que cambió en la raíz **y `dist/`**, todo a la vez, y Vercel publica solo.
+- Después de subir, pídele a Claude que verifique: el repositorio contra la entrega, `--check` sobre el repositorio y que producción en Vercel corre el commit nuevo. Esta carpeta no puede ver nada de eso.
+
+---
+
+## Dist: regenerar y comprobar
+
+**Por qué importa (22 de diciembre de 2026).** arjunafit.com publica la raíz del repositorio (`index.html` + `assets/`), pero todo lo que está en el repositorio queda accesible en su propia ruta. Se comprobó que `www.arjunafit.com/dist/index.html` se abría y mostraba una versión muy antigua de la página (sin «valoración gratuita», sin el selector «Mi objetivo es:», sin el selector de país del formulario). Y `build.py` no podía regenerarla: fallaba con el `index.html` actual («No encontré en index.html: `<link rel="stylesheet"…`»). Es decir, quien abriera `/dist/` veía una página distinta de la publicada. Por eso `dist/` pasa de «obsoleta, no la regeneres» (lo que decía este archivo) a **«siempre igual a la raíz»**.
+
+**Qué es `dist/` ahora.** La misma página en un solo archivo (`dist/index.html` trae el CSS, el JS y el logo adentro) más lo que la página pide aparte: las 4 fotos de alumnas y las imágenes de `assets/img/`, `assets/js/diag.js` y dos copias que ya estaban en su raíz (`og.jpg` y `apple-touch-icon.png`). Al inicio del archivo hay un comentario que dice de qué versión de `index.html`, `styles.css` y `landing.js` salió (se ve con «Ver código fuente»). arjunafit.com no usa `dist/`.
+
+**Cómo se regenera y se comprueba** (solo hace falta Python 3; se corre dentro de la carpeta del repositorio):
+
+- `python3 build.py` regenera `dist/` entera desde `index.html` + `assets/`, la compara byte a byte con lo esperado y muestra la huella (sha256) de cada archivo. Termina con «DIST OK».
+- `python3 build.py --check` solo comprueba: no escribe nada. Si algo no coincide termina con error y dice «DIST DIFERENTE», con la lista: `DISTINTO` (el archivo no es el esperado), `FALTA` o `SOBRA`.
+- Se detiene con `ERROR` (sin dejar nada a medias) si la página pide un archivo de `assets/` que no existe, si falta el CSS, el JS o el logo, si el CSS o el JS traen `</style` o `</script` (no se podrían meter dentro del HTML), o si `index.html` ya no tiene exactamente un `<link>` al CSS y un `<script>` al JS.
+- Es repetible: dos corridas dan los mismos bytes; no escribe fechas ni depende de la carpeta desde la que se corre.
+- Al regenerar, borra de `dist/` lo que no salga del procedimiento: no se acumulan archivos viejos.
+
+**Regla en cada versión.** Después de cambiar `index.html`, `assets/css/styles.css`, `assets/js/landing.js`, `assets/img/logo-arjunafit.webp` o cualquier archivo de `assets/` que la página use: `python3 build.py`, luego `python3 build.py --check` (debe decir «DIST OK»), y se sube `dist/` junto con el cambio. Cada entrega de Claude ya trae `dist/` regenerada y lo dice. Si editas algo directamente en GitHub, `dist/` queda distinta de la raíz hasta que se regenere: avísame.
+
+**La entrega del 22 de diciembre de 2026** (base: commit `72364a5`, el publicado el 21 de diciembre; la página de la raíz no cambió):
+
+<!-- DIST-TABLA-INICIO -->
+| Archivo de origen (sin cambios) | sha256 |
+|---|---|
+| `index.html` | `53844a9403efb25cee7fb8a49062bb7d864b1ef87e6512b7e569c2ce8641e8db` |
+| `assets/css/styles.css` | `0f299e0f7624dc13db0e148b22d0aa33992df00b8ea794feb3b607625c466c27` |
+| `assets/js/landing.js` | `a6fe4dda89e2883709773d049efafa1a980439f15ef18a6cc541b42251c7299a` |
+
+| Archivo generado | Bytes | sha256 |
+|---|---:|---|
+| `dist/apple-touch-icon.png` | 36493 | `9851ae3caffc3cefbf20f41a2f888dd74577f36be1b78707ce6772c000e4172e` |
+| `dist/assets/img/apple-touch-icon.png` | 36493 | `9851ae3caffc3cefbf20f41a2f888dd74577f36be1b78707ce6772c000e4172e` |
+| `dist/assets/img/og.jpg` | 87483 | `d83838251b493a58a2853309a5ebc820bf6b88866a71c4eb04794a02e331f920` |
+| `dist/assets/img/recomendaciones/1.png` | 191429 | `2a08796c766ba8d241c2605e97aca04dd9de896c4b630d586f700e4fe61e9806` |
+| `dist/assets/img/recomendaciones/2.png` | 183757 | `09bcf64b883f89f96a9999448491b4d59c102d0f4b1ae51c828e864a9ca8532a` |
+| `dist/assets/img/recomendaciones/3.png` | 140347 | `c0dff9c45cbd5c5db01f568842351cd78a3704ea72243cbca6f3905de8c95bc0` |
+| `dist/assets/img/recomendaciones/4.png` | 130255 | `15b2c3da4b74152a97dab97a43797a9f36627c216e92d1e3b55c974cedfb44fd` |
+| `dist/assets/js/diag.js` | 11582 | `90ae9cabe1b28ca0525606e6514903eac79ea24cfff1f24558f993863cbc45fb` |
+| `dist/index.html` | 306601 | `02168629eaa998d0222873ee5b1a51db31969317c9464572d77b9404b3874e18` |
+| `dist/og.jpg` | 87483 | `d83838251b493a58a2853309a5ebc820bf6b88866a71c4eb04794a02e331f920` |
+<!-- DIST-TABLA-FIN -->
+
+**Qué se comprobó (22 de diciembre de 2026).**
+
+- `build.py`: 37 pruebas propias, todas bien. Regenerar desde cero da siempre los mismos bytes (también corrido desde otra carpeta o con otro nombre de carpeta); `--check` no modifica nada; detecta un `dist/index.html` editado a mano, `index.html`, CSS, JS o logo cambiados sin regenerar, una imagen de `assets/` cambiada, una imagen que falta en `dist/`, un archivo que sobra, un `og.jpg` alterado y una `dist/` borrada; y se detiene con `ERROR` en los casos de arriba. Con las etiquetas `<link>` y `<script>` reformateadas en varias líneas (lo que rompió al `build.py` anterior) sigue funcionando.
+- Raíz contra `dist/` (servidas por separado y abiertas con el mismo Chromium): 96 comprobaciones, todas bien. Vistas completas en 360, 390, 412, 768, 1280 y 1440 px de ancho (general, y los 4 objetivos en 390, 768 y 1280; sin JavaScript en 390 y 1280): 20 vistas, 9.987 elementos en total, cada uno con su posición, su tamaño y 28 estilos, más el HTML del cuerpo y los datos del `<head>`; sin errores ni avisos en la consola. El mismo guion en celular (390) y PC (1280), 22 pasos cada uno: elegir cada objetivo y «Cambiar», tocar «Lo que anhelas», botón del hero y barra o botón del header, formulario vacío, número sin país, envío válido (el enlace de WhatsApp lleva el número del negocio, el nombre y lo marcado), voto y «Pausar / Reanudar animaciones». También `?pais=pe`, `?pais=mx`, `?diag`, un `?m=` que no existe, `?m=gluteos` con UTM, movimiento normal y los archivos que cada una pide a la red (`dist/` no pide nada que no tenga y todo responde 200).
+- Control negativo: se rompió `dist/` a propósito (un texto, un color, el número de WhatsApp, una foto) y la prueba falló en cada caso, es decir, sí detecta diferencias.
+
+**Qué NO cubre.**
+
+- Lo que realmente hay en GitHub y en Vercel: la comprobación mira esta carpeta, no el repositorio ni lo publicado. Después de subir, pídele a Claude que verifique: compara el repositorio con la entrega, corre `--check` sobre el repositorio y confirma en Vercel que producción corre el commit nuevo.
+- Celulares reales (Android, iPhone, navegador de Instagram): las pruebas fueron con Chromium en tamaños de celular, tablet y PC.
+- Una diferencia conocida, probada forzando un error: si el JS falla al arrancar, en la raíz el encabezado quita la marca `js` al instante y la página queda en su versión sin JavaScript; en `dist/` eso pasa a los 4 segundos, porque el error ya no lleva el nombre `landing.js`. Como arjunafit.com no usa `dist/`, hoy no afecta a nadie.
+
+**Decisión pendiente (tuya).** Mantener dos copias obliga a regenerar `dist/` en cada versión. Lo más seguro para que nunca se publique algo distinto es **borrar `dist/` y `build.py` del repositorio** (desde GitHub). Si prefieres conservarlas, este procedimiento las mantiene al día. Dime cuál y dejo escrito aquí lo que corresponda.
 
 ---
 
@@ -389,6 +437,7 @@ Las fotos se piden a `https://arjunafit.com/assets/img/recomendaciones/1.png` ha
 3. **El bloque `@media (prefers-reduced-motion)` va al final del CSS.** Quita el movimiento grande (desplazamientos al aparecer, flotado del teléfono, tarjetas que se inclinan) para quien lo pide, pero deja los fundidos, el amanecer y los 30 días que se atenúan: la página sigue viva. Por decisión de diseño, el teléfono de la app (cambia de pantalla solo) y las partículas suaves **siguen** aunque el celular pida menos movimiento, porque en Android «Quitar animaciones» lo activa mucha gente solo para que el celular vaya más rápido y se quedaba sin ver la app en acción. Siempre hay un botón «Pausar animaciones» bajo el teléfono (secciones 26c del CSS y 13b del JS). Para respetar ese ajuste al 100 %, en `landing.js` (sección 01) pon `motionWhenReduced: []`. Sin JavaScript, la página se lee completa (en su versión general, sin el selector de objetivo) y el botón fijo no aparece.
 4. **Cada módulo del JS corre aislado.** Si uno falla, los demás siguen funcionando y el error aparece como aviso en la consola.
 5. **Los colores del texto están calculados contra el amanecer.** Si cambias `sunrise` o los colores de texto, vuelve a comprobar el contraste al bajar toda la página (ver el informe al final).
+6. **`dist/` siempre igual a la raíz.** Si cambias `index.html`, `styles.css`, `landing.js`, el logo o cualquier archivo de `assets/` que la página use, regenera `dist/` (`python3 build.py`) y súbela junto con el cambio; `python3 build.py --check` dice si coinciden (ver «Dist: regenerar y comprobar»).
 
 ---
 
@@ -449,7 +498,8 @@ Con `form_start`, `form_error` y `form_submit` puedes medir cuántas personas em
 - **Video:** pega el ID de YouTube en `youtubeId`. Mientras esté vacío, el marco dice «Próximamente».
 - **Sección de la app:** no se tocó. Revisa por tu cuenta que «Más del 80 % lista» y «Técnica en video» siguen siendo ciertos, como antes.
 - **Precio y garantía:** la página no los menciona a propósito (no hay cifras inventadas). Se hablan por WhatsApp.
-- **Páginas legales:** la página enlaza `https://arjunafit.com/privacidad.html` y `https://arjunafit.com/terminos.html`. Confirma que existen en el sitio.
+- **Páginas legales:** la página enlaza `https://arjunafit.com/privacidad.html` y `https://arjunafit.com/terminos.html` (pie de página y «política de privacidad» del formulario). **No están en este repositorio ni en su historial** (revisado el 22 de diciembre de 2026): si el sitio no las sirve desde otro lugar, esos enlaces dan error 404. No pude abrir esas direcciones desde aquí: ábrelas tú y dime.
+- **Logo en los datos estructurados.** El bloque JSON-LD de `index.html` dice `"logo": "https://arjunafit.com/apple-touch-icon.png"`, pero en el repositorio ese archivo está en `assets/img/apple-touch-icon.png` y no hay copia en la raíz: esa dirección debería dar 404 (no se comprobó en vivo). Se corrige en la próxima versión de `index.html`; ahora no se tocó para no cambiar la página publicada.
 - **Fotos de las alumnas:** revisa en el sitio real que las 4 fotos carguen.
 - **Tipografías:** Fraunces e Inter Tight vienen de Google Fonts; revísalas en un celular real.
 - **Si alguien te cuenta algo que la página no resuelve** (perder el control con la comida con frecuencia, dejar de tener el período, dolor persistente), deriva a una profesional de la salud en vez de ajustar el plan.
@@ -524,7 +574,7 @@ Todo sobre los archivos finales de la v6, con Chromium emulando celulares, table
 
 > Es anterior al selector de objetivo: habla de las claves, de la guía y de la pantalla 2.1, que la v5 y la v6 ya no tienen. Tampoco conoce la V7.0: en esa fecha el botón único era «Quiero empezar con Arju».
 
-Qué se revisó, cómo y con qué resultado (todo sobre el archivo final `dist/index.html`):
+Qué se revisó, cómo y con qué resultado (todo sobre el archivo final `dist/index.html`; en octubre de 2026 ese era el archivo final: desde el 28 de octubre se publica la raíz, y `dist/` se regenera con `build.py`):
 
 | Área | Cómo se comprobó | Resultado |
 |---|---|---|
