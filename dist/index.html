@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- dist generado por build.py. Origen: index.html 53844a9403ef · styles.css 0f299e0f7624 · landing.js a6fe4dda89e2 -->
+<!-- dist generado por build.py. Origen: index.html bbceb5f0a2e3 · styles.css be843b5b57ec · landing.js b63fa319e6c9 -->
 <html lang="es-CO">
   <head>
     <meta charset="utf-8" />
@@ -253,6 +253,7 @@
    04 · Layout (contenedores y secciones)
    05 · Texto (lead, fine, tag, slogan, big, hl)
    05b · Mi objetivo (selector del hero)
+   05c · Bienvenida (la puerta: elegir antes de ver el resto)
    06 · Header flotante (logo + "Paso X de 3" + etapa de tu camino)
    07 · Botones y foco
    08 · Aparición al hacer scroll (.rv y .rvd)
@@ -855,6 +856,152 @@ main:focus { /* recibe el foco al saltar: sin recuadro */
     padding: 4px 3px;
     font-size: .8rem;
   }
+}
+
+
+/* ==========================================================================
+   05c · BIENVENIDA (la puerta de entrada, V8)
+   Quien llega sin objetivo (sin ?m=, sin elección recordada y sin un enlace a otra
+   parte de la página) ve primero solo el hero y elige lo que quiere. El bloque 1.1b
+   de index.html pone la marca .gt en <html> y esta sección esconde el resto. Al elegir
+   un objetivo, o al tocar «Quiero mi valoración gratuita» (el camino directo), el bloque
+   quita .gt y pone .gto durante 1,6 s: es la aparición del resto de la página.
+   Todo va bajo .js: si landing.js no cargara, el <head> quita .js y la página se ve completa.
+   ========================================================================== */
+.js.gt main > .part:not(#index),
+.js.gt #index > :not(.t),
+.js.gt .dock {
+  display: none;
+}
+
+.js.gt .stw { /* «Paso 1 de 3» todavía no aplica (visibility conserva el sitio) */
+  visibility: hidden;
+}
+
+.js.gt .t .slogan {
+  display: none;
+}
+
+.og-or { /* «¿Prefieres ir directo?»: solo en la bienvenida, sobre el botón de la valoración */
+  display: none;
+}
+
+.js.gt .og-or {
+  display: block;
+  margin: 2px 0 10px;
+  color: var(--lk);
+  font-weight: 600;
+}
+
+/* En la bienvenida lo principal es elegir: los botones del objetivo suben de jerarquía
+   y «Quiero mi valoración gratuita» pasa a contorno (sigue siendo el camino directo) */
+.js.gt .og-t {
+  font-size: 1.15rem;
+}
+
+.js.gt .ob {
+  min-height: 62px;
+  border-color: rgba(255, 200, 87, .5);
+}
+
+.js.gt .t .btn {
+  background: transparent;
+  color: var(--lk);
+  border: 1px solid var(--ctl);
+  box-shadow: none;
+}
+
+@media (min-width: 1024px) { /* escritorio, con los objetivos a la vista: cuadrícula de 2 columnas (con 4 queda 2 × 2; el reloj sigue a la derecha) */
+  .js.ow .og-g {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 460px;
+  }
+
+  .js.ow .ob {
+    white-space: normal;
+  }
+}
+
+/* Efecto al elegir: el botón se enciende y abre un aro; los demás se apagan */
+.ob {
+  position: relative;
+}
+
+.ob::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 2px solid var(--ac);
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ob.ob-go {
+  border-color: var(--ac);
+  background: linear-gradient(90deg, rgba(255, 200, 87, .3), var(--sf));
+  transform: scale(1.03);
+}
+
+.ob.ob-go::after {
+  animation: ob-ring .62s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.og-g.go .ob:not(.ob-go) {
+  opacity: .3;
+  transform: scale(.97);
+  transition: opacity .35s, transform .35s;
+}
+
+@keyframes ob-ring {
+  from {
+    opacity: .9;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.14, 1.4);
+  }
+}
+
+/* Aparición del resto al abrir la bienvenida */
+@keyframes gt-in {
+  from {
+    opacity: 0;
+    transform: translateY(36px);
+  }
+}
+
+.gto main > .part:not(#index),
+.gto #index > :not(.t) {
+  animation: gt-in .9s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) { /* solo fundido, sin desplazamiento ni aro */
+  .gto main > .part:not(#index),
+  .gto #index > :not(.t) {
+    animation: fade-in .4s ease both;
+  }
+
+  .ob.ob-go {
+    transform: none;
+  }
+
+  .ob.ob-go::after {
+    animation: none;
+  }
+
+  .og-g.go .ob:not(.ob-go) {
+    transform: none;
+  }
+}
+
+html.mo-paused.gto main > .part:not(#index),
+html.mo-paused.gto #index > :not(.t),
+html.mo-paused .ob.ob-go::after { /* con la pausa de animaciones puesta no se mueve nada */
+  animation: none;
 }
 
 
@@ -4451,6 +4598,7 @@ html:not(.js) .vote { /* sin objetivo elegido (o sin JavaScript) no hay nada que
             <p class="slogan">
               Tu transformación no necesita presión. Necesita acompañamiento.
             </p>
+            <p class="og-or" id="og-or">¿Prefieres ir directo?</p>
             <a class="btn" href="#valoracion" data-ev="p1_hero_cta"
               >Quiero mi valoración gratuita</a
             >
@@ -4465,6 +4613,11 @@ html:not(.js) .vote { /* sin objetivo elegido (o sin JavaScript) no hay nada que
      mensaje de WhatsApp) y la votación de futuros retos (en la sección de la app). La elección se recuerda mientras dure la visita. Un anuncio puede saltarse la
      pregunta con una dirección como arjunafit.com/?m=gluteos (m=subir, bajar, gluteos o abdomen).
      Sin JavaScript, o si este bloque fallara, la página se queda general (con su botón de siempre).
+     BIENVENIDA (V8): quien llega sin objetivo (sin ?m=, sin elección recordada y sin un enlace a otra parte de la
+     página, como #valoracion) ve primero solo el hero: <html> lleva la marca gt y styles.css (sección 05c) esconde
+     el resto. Al elegir un objetivo, o al tocar «Quiero mi valoración gratuita» (el camino directo), se quita gt y
+     el resto se despliega (marca gto, 1,6 s). Si landing.js no cargara, el <head> quita la marca js y la página
+     se ve completa.
      Cada texto que cambia lleva data-o="id" en el HTML; aquí abajo, en SEG, está el texto de cada id para cada
      objetivo (el id que no esté se queda con el texto del HTML). Va pegado al hero a propósito: así el texto cambia
      ANTES de que se pinte (el <head> esconde el hero con la clase mw hasta que este bloque termina; si algo fallara,
@@ -4980,7 +5133,7 @@ html:not(.js) .vote { /* sin objetivo elegido (o sin JavaScript) no hay nada que
             }
 
             // user = lo tocó la persona: se anuncia a quien usa lector de pantalla y el foco pasa al título nuevo
-            function choose(k, how, user) {
+            function choose(k, how, user, opened) {
               if (!own.call(SEG, k)) return;
               cur = k;
               api.via = how;
@@ -4998,7 +5151,9 @@ html:not(.js) .vote { /* sin objetivo elegido (o sin JavaScript) no hay nada que
                   live.textContent =
                     "Objetivo elegido: " +
                     SEG[k].goal.toLowerCase() +
-                    ". La página se ajustó a tu objetivo.";
+                    (opened
+                      ? ". La página se abrió y se ajustó a tu objetivo."
+                      : ". La página se ajustó a tu objetivo.");
                 var title = d.getElementById("h-hero");
                 if (title) title.focus({ preventScroll: true });
               }
@@ -5016,12 +5171,75 @@ html:not(.js) .vote { /* sin objetivo elegido (o sin JavaScript) no hay nada que
               flag("ow", true);
             }
 
+            // ===== Bienvenida (V8): solo se ve el hero hasta que elija un objetivo o vaya directo a la valoración =====
+            var busy = false; // mientras se ve el efecto del botón elegido
+            var calm = false; // «menos movimiento»: sin pausa del efecto ni bajada automática
+            try {
+              calm = !!(
+                w.matchMedia &&
+                w.matchMedia("(prefers-reduced-motion: reduce)").matches
+              );
+            } catch (e) {}
+
+            function gateOn() {
+              return /(^|\s)gt(\s|$)/.test(root.className);
+            }
+
+            // ¿Esta visita empieza en la bienvenida? No si ya trae un destino (#valoracion, #oferta…) ni con ?diag.
+            function gateWanted() {
+              var h = w.location.hash || "";
+              if (h && h !== "#" && h !== "#index" && h !== "#main") return false;
+              return !/[?&]diag(=|&|$)/.test(w.location.search || "");
+            }
+
+            // Despliega el resto de la página. next = además baja con calma hasta «El ciclo que se rompe».
+            function open(next) {
+              if (!gateOn()) return;
+              flag("gt", false);
+              flag("gto", true);
+              w.setTimeout(function () {
+                flag("gto", false);
+              }, 1600);
+              try {
+                w.dispatchEvent(new Event("resize")); // landing.js vuelve a medir la página (amanecer, etapa, barra)
+              } catch (e) {}
+              if (!next || calm) return;
+              var y = w.pageYOffset || 0;
+              w.setTimeout(function () {
+                var el = d.getElementById("s2");
+                if (!el || Math.abs((w.pageYOffset || 0) - y) > 4) return; // si ya bajó por su cuenta, no se mueve nada
+                try {
+                  el.scrollIntoView({ behavior: "smooth", block: "start" });
+                } catch (e) {
+                  el.scrollIntoView();
+                }
+              }, 900);
+            }
+
             try {
               var btns = d.querySelectorAll(".ob");
               for (var i = 0; i < btns.length; i++) {
                 (function (b) {
                   b.addEventListener("click", function () {
-                    choose(b.getAttribute("data-g"), "selector", true);
+                    var key = b.getAttribute("data-g");
+                    if (!gateOn()) {
+                      choose(key, "selector", true);
+                      return;
+                    }
+                    if (busy) return;
+                    busy = true;
+                    var group = b.parentNode;
+                    group.className += " go"; // los demás se apagan y el elegido abre su aro
+                    b.className += " ob-go";
+                    w.setTimeout(function () {
+                      group.className = group.className.replace(/(^|\s)go(?=\s|$)/g, "");
+                      b.className = b.className.replace(/(^|\s)ob-go(?=\s|$)/g, "");
+                      try {
+                        choose(key, "selector", true, true);
+                      } catch (e) {} // si algo fallara al elegir, la página igual se abre
+                      open(true);
+                      busy = false;
+                    }, calm ? 0 : 620);
                   });
                 })(btns[i]);
               }
@@ -5045,6 +5263,18 @@ html:not(.js) .vote { /* sin objetivo elegido (o sin JavaScript) no hay nada que
               if (k) choose(k, how, false);
               else wait();
               flag("os", true); // al final: si algo fallara antes, el hero se queda como siempre, con su botón
+              if (!k && gateWanted()) flag("gt", true); // bienvenida: solo el hero hasta que elija (styles.css 05c)
+
+              // Camino directo: un enlace a otra parte de la página (el botón «Quiero mi valoración gratuita») despliega
+              // todo y sigue hasta su destino. #index y #main (volver al inicio, saltar al contenido) no cuentan.
+              d.addEventListener("click", function (e) {
+                if (!gateOn()) return;
+                var a = e.target;
+                while (a && a.nodeName !== "A") a = a.parentNode;
+                var h = a && a.getAttribute ? a.getAttribute("href") || "" : "";
+                if (h.charAt(0) !== "#" || h === "#" || h === "#index" || h === "#main") return;
+                open(false);
+              }, true);
 
               // el resto de la página todavía no existe: se vuelve a aplicar cuando termine de cargar
               d.addEventListener("DOMContentLoaded", function () {
@@ -6473,7 +6703,8 @@ html:not(.js) .vote { /* sin objetivo elegido (o sin JavaScript) no hay nada que
       // 1) Medir (lecturas de diseño) antes de escribir estilos: así el
       //    navegador no recalcula el diseño dos veces en cada cuadro.
       const max = root.scrollHeight - innerHeight;
-      const p = max > 0 ? clamp(scrollY / max) : 0;
+      // En la bienvenida (.gt) la página es solo el hero: el amanecer no avanza hasta que se despliega el resto
+      const p = max > 0 && !root.classList.contains('gt') ? clamp(scrollY / max) : 0;
       const box = cycle.getBoundingClientRect();
       frameHooks.forEach((fn) => safe('cuadro', fn));
 
@@ -7220,7 +7451,8 @@ html:not(.js) .vote { /* sin objetivo elegido (o sin JavaScript) no hay nada que
       const line = innerHeight * .55;
       let stage = stages[0];
       stages.forEach((el) => {
-        if (el.getBoundingClientRect().top <= line) stage = el;
+        // las secciones escondidas por la bienvenida no cuentan (sin cajas de diseño)
+        if (el.getClientRects().length && el.getBoundingClientRect().top <= line) stage = el;
       });
       const word = stage.dataset.evo;
       if (word !== current) {

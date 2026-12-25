@@ -419,7 +419,8 @@
       // 1) Medir (lecturas de diseño) antes de escribir estilos: así el
       //    navegador no recalcula el diseño dos veces en cada cuadro.
       const max = root.scrollHeight - innerHeight;
-      const p = max > 0 ? clamp(scrollY / max) : 0;
+      // En la bienvenida (.gt) la página es solo el hero: el amanecer no avanza hasta que se despliega el resto
+      const p = max > 0 && !root.classList.contains('gt') ? clamp(scrollY / max) : 0;
       const box = cycle.getBoundingClientRect();
       frameHooks.forEach((fn) => safe('cuadro', fn));
 
@@ -1166,7 +1167,8 @@
       const line = innerHeight * .55;
       let stage = stages[0];
       stages.forEach((el) => {
-        if (el.getBoundingClientRect().top <= line) stage = el;
+        // las secciones escondidas por la bienvenida no cuentan (sin cajas de diseño)
+        if (el.getClientRects().length && el.getBoundingClientRect().top <= line) stage = el;
       });
       const word = stage.dataset.evo;
       if (word !== current) {

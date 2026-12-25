@@ -9,6 +9,7 @@
    04 · Layout (contenedores y secciones)
    05 · Texto (lead, fine, tag, slogan, big, hl)
    05b · Mi objetivo (selector del hero)
+   05c · Bienvenida (la puerta: elegir antes de ver el resto)
    06 · Header flotante (logo + "Paso X de 3" + etapa de tu camino)
    07 · Botones y foco
    08 · Aparición al hacer scroll (.rv y .rvd)
@@ -611,6 +612,152 @@ main:focus { /* recibe el foco al saltar: sin recuadro */
     padding: 4px 3px;
     font-size: .8rem;
   }
+}
+
+
+/* ==========================================================================
+   05c · BIENVENIDA (la puerta de entrada, V8)
+   Quien llega sin objetivo (sin ?m=, sin elección recordada y sin un enlace a otra
+   parte de la página) ve primero solo el hero y elige lo que quiere. El bloque 1.1b
+   de index.html pone la marca .gt en <html> y esta sección esconde el resto. Al elegir
+   un objetivo, o al tocar «Quiero mi valoración gratuita» (el camino directo), el bloque
+   quita .gt y pone .gto durante 1,6 s: es la aparición del resto de la página.
+   Todo va bajo .js: si landing.js no cargara, el <head> quita .js y la página se ve completa.
+   ========================================================================== */
+.js.gt main > .part:not(#index),
+.js.gt #index > :not(.t),
+.js.gt .dock {
+  display: none;
+}
+
+.js.gt .stw { /* «Paso 1 de 3» todavía no aplica (visibility conserva el sitio) */
+  visibility: hidden;
+}
+
+.js.gt .t .slogan {
+  display: none;
+}
+
+.og-or { /* «¿Prefieres ir directo?»: solo en la bienvenida, sobre el botón de la valoración */
+  display: none;
+}
+
+.js.gt .og-or {
+  display: block;
+  margin: 2px 0 10px;
+  color: var(--lk);
+  font-weight: 600;
+}
+
+/* En la bienvenida lo principal es elegir: los botones del objetivo suben de jerarquía
+   y «Quiero mi valoración gratuita» pasa a contorno (sigue siendo el camino directo) */
+.js.gt .og-t {
+  font-size: 1.15rem;
+}
+
+.js.gt .ob {
+  min-height: 62px;
+  border-color: rgba(255, 200, 87, .5);
+}
+
+.js.gt .t .btn {
+  background: transparent;
+  color: var(--lk);
+  border: 1px solid var(--ctl);
+  box-shadow: none;
+}
+
+@media (min-width: 1024px) { /* escritorio, con los objetivos a la vista: cuadrícula de 2 columnas (con 4 queda 2 × 2; el reloj sigue a la derecha) */
+  .js.ow .og-g {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 460px;
+  }
+
+  .js.ow .ob {
+    white-space: normal;
+  }
+}
+
+/* Efecto al elegir: el botón se enciende y abre un aro; los demás se apagan */
+.ob {
+  position: relative;
+}
+
+.ob::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 2px solid var(--ac);
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ob.ob-go {
+  border-color: var(--ac);
+  background: linear-gradient(90deg, rgba(255, 200, 87, .3), var(--sf));
+  transform: scale(1.03);
+}
+
+.ob.ob-go::after {
+  animation: ob-ring .62s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.og-g.go .ob:not(.ob-go) {
+  opacity: .3;
+  transform: scale(.97);
+  transition: opacity .35s, transform .35s;
+}
+
+@keyframes ob-ring {
+  from {
+    opacity: .9;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.14, 1.4);
+  }
+}
+
+/* Aparición del resto al abrir la bienvenida */
+@keyframes gt-in {
+  from {
+    opacity: 0;
+    transform: translateY(36px);
+  }
+}
+
+.gto main > .part:not(#index),
+.gto #index > :not(.t) {
+  animation: gt-in .9s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) { /* solo fundido, sin desplazamiento ni aro */
+  .gto main > .part:not(#index),
+  .gto #index > :not(.t) {
+    animation: fade-in .4s ease both;
+  }
+
+  .ob.ob-go {
+    transform: none;
+  }
+
+  .ob.ob-go::after {
+    animation: none;
+  }
+
+  .og-g.go .ob:not(.ob-go) {
+    transform: none;
+  }
+}
+
+html.mo-paused.gto main > .part:not(#index),
+html.mo-paused.gto #index > :not(.t),
+html.mo-paused .ob.ob-go::after { /* con la pausa de animaciones puesta no se mueve nada */
+  animation: none;
 }
 
 

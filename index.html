@@ -330,6 +330,7 @@
             <p class="slogan">
               Tu transformación no necesita presión. Necesita acompañamiento.
             </p>
+            <p class="og-or" id="og-or">¿Prefieres ir directo?</p>
             <a class="btn" href="#valoracion" data-ev="p1_hero_cta"
               >Quiero mi valoración gratuita</a
             >
@@ -344,6 +345,11 @@
      mensaje de WhatsApp) y la votación de futuros retos (en la sección de la app). La elección se recuerda mientras dure la visita. Un anuncio puede saltarse la
      pregunta con una dirección como arjunafit.com/?m=gluteos (m=subir, bajar, gluteos o abdomen).
      Sin JavaScript, o si este bloque fallara, la página se queda general (con su botón de siempre).
+     BIENVENIDA (V8): quien llega sin objetivo (sin ?m=, sin elección recordada y sin un enlace a otra parte de la
+     página, como #valoracion) ve primero solo el hero: <html> lleva la marca gt y styles.css (sección 05c) esconde
+     el resto. Al elegir un objetivo, o al tocar «Quiero mi valoración gratuita» (el camino directo), se quita gt y
+     el resto se despliega (marca gto, 1,6 s). Si landing.js no cargara, el <head> quita la marca js y la página
+     se ve completa.
      Cada texto que cambia lleva data-o="id" en el HTML; aquí abajo, en SEG, está el texto de cada id para cada
      objetivo (el id que no esté se queda con el texto del HTML). Va pegado al hero a propósito: así el texto cambia
      ANTES de que se pinte (el <head> esconde el hero con la clase mw hasta que este bloque termina; si algo fallara,
@@ -859,7 +865,7 @@
             }
 
             // user = lo tocó la persona: se anuncia a quien usa lector de pantalla y el foco pasa al título nuevo
-            function choose(k, how, user) {
+            function choose(k, how, user, opened) {
               if (!own.call(SEG, k)) return;
               cur = k;
               api.via = how;
@@ -877,7 +883,9 @@
                   live.textContent =
                     "Objetivo elegido: " +
                     SEG[k].goal.toLowerCase() +
-                    ". La página se ajustó a tu objetivo.";
+                    (opened
+                      ? ". La página se abrió y se ajustó a tu objetivo."
+                      : ". La página se ajustó a tu objetivo.");
                 var title = d.getElementById("h-hero");
                 if (title) title.focus({ preventScroll: true });
               }
@@ -895,12 +903,75 @@
               flag("ow", true);
             }
 
+            // ===== Bienvenida (V8): solo se ve el hero hasta que elija un objetivo o vaya directo a la valoración =====
+            var busy = false; // mientras se ve el efecto del botón elegido
+            var calm = false; // «menos movimiento»: sin pausa del efecto ni bajada automática
+            try {
+              calm = !!(
+                w.matchMedia &&
+                w.matchMedia("(prefers-reduced-motion: reduce)").matches
+              );
+            } catch (e) {}
+
+            function gateOn() {
+              return /(^|\s)gt(\s|$)/.test(root.className);
+            }
+
+            // ¿Esta visita empieza en la bienvenida? No si ya trae un destino (#valoracion, #oferta…) ni con ?diag.
+            function gateWanted() {
+              var h = w.location.hash || "";
+              if (h && h !== "#" && h !== "#index" && h !== "#main") return false;
+              return !/[?&]diag(=|&|$)/.test(w.location.search || "");
+            }
+
+            // Despliega el resto de la página. next = además baja con calma hasta «El ciclo que se rompe».
+            function open(next) {
+              if (!gateOn()) return;
+              flag("gt", false);
+              flag("gto", true);
+              w.setTimeout(function () {
+                flag("gto", false);
+              }, 1600);
+              try {
+                w.dispatchEvent(new Event("resize")); // landing.js vuelve a medir la página (amanecer, etapa, barra)
+              } catch (e) {}
+              if (!next || calm) return;
+              var y = w.pageYOffset || 0;
+              w.setTimeout(function () {
+                var el = d.getElementById("s2");
+                if (!el || Math.abs((w.pageYOffset || 0) - y) > 4) return; // si ya bajó por su cuenta, no se mueve nada
+                try {
+                  el.scrollIntoView({ behavior: "smooth", block: "start" });
+                } catch (e) {
+                  el.scrollIntoView();
+                }
+              }, 900);
+            }
+
             try {
               var btns = d.querySelectorAll(".ob");
               for (var i = 0; i < btns.length; i++) {
                 (function (b) {
                   b.addEventListener("click", function () {
-                    choose(b.getAttribute("data-g"), "selector", true);
+                    var key = b.getAttribute("data-g");
+                    if (!gateOn()) {
+                      choose(key, "selector", true);
+                      return;
+                    }
+                    if (busy) return;
+                    busy = true;
+                    var group = b.parentNode;
+                    group.className += " go"; // los demás se apagan y el elegido abre su aro
+                    b.className += " ob-go";
+                    w.setTimeout(function () {
+                      group.className = group.className.replace(/(^|\s)go(?=\s|$)/g, "");
+                      b.className = b.className.replace(/(^|\s)ob-go(?=\s|$)/g, "");
+                      try {
+                        choose(key, "selector", true, true);
+                      } catch (e) {} // si algo fallara al elegir, la página igual se abre
+                      open(true);
+                      busy = false;
+                    }, calm ? 0 : 620);
                   });
                 })(btns[i]);
               }
@@ -924,6 +995,18 @@
               if (k) choose(k, how, false);
               else wait();
               flag("os", true); // al final: si algo fallara antes, el hero se queda como siempre, con su botón
+              if (!k && gateWanted()) flag("gt", true); // bienvenida: solo el hero hasta que elija (styles.css 05c)
+
+              // Camino directo: un enlace a otra parte de la página (el botón «Quiero mi valoración gratuita») despliega
+              // todo y sigue hasta su destino. #index y #main (volver al inicio, saltar al contenido) no cuentan.
+              d.addEventListener("click", function (e) {
+                if (!gateOn()) return;
+                var a = e.target;
+                while (a && a.nodeName !== "A") a = a.parentNode;
+                var h = a && a.getAttribute ? a.getAttribute("href") || "" : "";
+                if (h.charAt(0) !== "#" || h === "#" || h === "#index" || h === "#main") return;
+                open(false);
+              }, true);
 
               // el resto de la página todavía no existe: se vuelve a aplicar cuando termine de cargar
               d.addEventListener("DOMContentLoaded", function () {
