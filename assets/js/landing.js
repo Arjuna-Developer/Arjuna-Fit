@@ -21,6 +21,7 @@
    15 · Etapa de tu camino (header) y resumen sobre el formulario
    16 · Ciclo: volver a encender los días
    17 · Alumnas: fotos (si una no carga, queda la inicial) y carrusel con teclado
+   17b · Alumnas: anillo 3D que gira solo (botones, puntos, arrastre y teclado)
    18 · Barra de acción del celular (#dock)
    19 · Mi objetivo (conecta el selector del hero con el formulario, el cuestionario y los eventos)
    19b · Votación sobre futuros retos (al final de la sección de la app)
@@ -108,7 +109,7 @@
   };
 
   // Objetivo de la visita. Lo maneja el script "1.1b Mi objetivo" de index.html (corre antes que este
-  // archivo): la persona lo elige en el hero, o la dirección ya lo trae (?m=subir | bajar | gluteos | abdomen),
+  // archivo): la persona lo elige en el hero, o la dirección ya lo trae (?m=subir | bajar | gluteos | abdomen | flacidez | celulitis),
   // o se recuerda mientras dure la visita. Puede cambiar en cualquier momento, por eso se lee cuando se
   // necesita. Sin objetivo todo queda como siempre. Con objetivo: el formulario lo deja elegido, el mensaje de
   // WhatsApp del cuestionario lo dice, las etiquetas de la página lo nombran y cada evento lleva "segmento".
@@ -116,10 +117,10 @@
   const objectiveGoal = () => String(window.__afSegGoal || '');
   const objectiveText = (id) => (window.__afObj && window.__afObj.text ? window.__afObj.text(id) : '');
 
-  // Código del objetivo para los eventos NUEVOS de la V7.0 (A glúteos · B bajar de peso · C abdomen · D subir de peso):
+  // Código del objetivo para los eventos NUEVOS de la V7.0 (A glúteos · B bajar de peso · C abdomen · D subir de peso · E flacidez · F celulitis):
   // así la analítica no lleva el nombre del objetivo, que puede ser un dato delicado. Los eventos que ya existían
   // siguen con "segmento" como siempre.
-  const CODES = { gluteos: 'A', bajar: 'B', abdomen: 'C', subir: 'D' };
+  const CODES = { gluteos: 'A', bajar: 'B', abdomen: 'C', subir: 'D', flacidez: 'E', celulitis: 'F' };
   const objectiveCode = () => CODES[objective()] || '';
 
   // Textos de «Lo que anhelas» (cuestionario). Cada cosa marcada enseña algo y el mensaje de abajo cambia según
@@ -1231,6 +1232,18 @@
       if (img.complete && img.naturalWidth === 0) hide();
       else img.addEventListener('error', hide, { once: true });
     });
+
+    // Tarjetas que nacen ocultas (flacidez y celulitis, index.html bloque 2.3): salen solas cuando su foto real
+    // carga (la de reserva mide 1 px de ancho) y su frase tiene texto. Sin una de las dos cosas no se ve nada.
+    qsa('.story[hidden] .pho img').forEach((img) => {
+      const card = img.closest('.story');
+      const quote = card && card.querySelector('blockquote');
+      const show = () => {
+        if (card && quote && img.naturalWidth > 8 && quote.textContent.trim() !== '') card.hidden = false;
+      };
+      if (img.complete) show();
+      img.addEventListener('load', show);
+    });
   }
 
   // En el celular las tarjetas de alumnas se deslizan de lado (.chs). Quien usa
@@ -1241,12 +1254,346 @@
     const strip = document.querySelector('.chs');
     if (!strip) return;
     const sync = () => {
+      if (strip.classList.contains('ring')) return; // con el anillo 3D (17b) el foco lo maneja initRing
       if (strip.scrollWidth > strip.clientWidth + 1) strip.setAttribute('tabindex', '0');
       else strip.removeAttribute('tabindex');
     };
     sync();
     if ('ResizeObserver' in window) new ResizeObserver(sync).observe(strip);
     else addEventListener('resize', sync);
+  }
+
+
+  /* ========================================================================
+     17b · ANILLO 3D DE ALUMNAS (.chs)
+     Las tarjetas de «Ellas ya lo están haciendo» giran como un anillo, de la primera
+     a la última y otra vez, sin fin: la de enfrente se lee de frente, las de los lados
+     se ven inclinadas y las de atrás se desvanecen y reaparecen por el otro lado.
+     · Gira sola: cada tarjeta se queda DWELL ms y el giro dura SPIN ms (abajo).
+     · Se detiene al pasar el ratón, al tocar, al enfocar con teclado, con el botón de
+       pausa del anillo, con «Pausar animaciones» (#pa) y cuando no está en pantalla.
+     · Se mueve a mano: botones, puntos, arrastrar, tocar una tarjeta del lado o las
+       flechas del teclado.
+     · Con «menos movimiento» (o sin JavaScript) queda la franja de siempre (sección 15
+       del CSS). Con menos de 3 tarjetas visibles tampoco hay anillo.
+     · Las tarjetas con hidden (flacidez y celulitis, mientras no estén completas) no
+       cuentan: al aparecer entran solas al anillo, sin mover la que está de frente.
+     Los colores y el tamaño están en styles.css, sección 26e.
+     ======================================================================== */
+  function initRing() {
+    const strip = document.querySelector('.chs');
+    if (!strip || reducedMotion || !('transform' in document.documentElement.style)) return;
+
+    const SPIN = 1000;   // milisegundos que dura cada giro
+    const DWELL = 3800;  // milisegundos que se queda quieta cada tarjeta antes de girar sola
+    const rad = Math.PI / 180;
+    const wrap = (x, n) => ((x % n) + n) % n;
+    const ease = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+    let cards = [];
+    let pos = 0;         // lugar del anillo, en tarjetas: 0 = la primera de frente (con decimales mientras gira)
+    let R = 260;         // radio del anillo (px)
+    let STEP = 54;       // grados entre una tarjeta y la siguiente
+    let FADE = 1.9;      // a cuántas tarjetas de distancia se apagan por completo
+    let timer = 0;
+    let raf = 0;
+    let from = 0;
+    let to = 0;
+    let t0 = 0;
+    let dur = SPIN;
+    let inView = !('IntersectionObserver' in window);
+    let hovering = false;
+    let userPaused = false;
+    let drag = null;
+    let shield = false;
+
+    // Controles: anterior, puntos, siguiente y pausa
+    const ctl = document.createElement('div');
+    ctl.className = 'rnav';
+    ctl.hidden = true;
+    ctl.innerHTML =
+      '<button type="button" class="rnav-b rnav-prev" aria-label="Alumna anterior"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button>' +
+      '<div class="rnav-dots" role="group" aria-label="Elegir alumna"></div>' +
+      '<button type="button" class="rnav-b rnav-next" aria-label="Alumna siguiente"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg></button>' +
+      '<button type="button" class="rnav-b rnav-pp" aria-label="Pausar el giro de las tarjetas" aria-pressed="false">' +
+      '<svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6v12M15 6v12"/></svg>' +
+      '<svg class="i-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5l10 6.5-10 6.5z"/></svg></button>';
+    strip.insertAdjacentElement('afterend', ctl);
+    const dotsBox = ctl.querySelector('.rnav-dots');
+    const pp = ctl.querySelector('.rnav-pp');
+
+    const kbd = () => {
+      try { return strip.matches(':focus-visible') || !!ctl.querySelector(':focus-visible'); } catch (e) { return false; }
+    };
+
+    // Mide la tarjeta y fija la geometría (celular: tarjetas casi juntas; pantalla ancha: más separadas)
+    const measure = () => {
+      const w = cards.length ? cards[0].offsetWidth : 0;
+      if (!w) return;
+      const wide = window.innerWidth >= 760;
+      STEP = wide ? 40 : 54;
+      FADE = wide ? 2.4 : 1.9;
+      R = w * (wide ? 1.55 : 1.02);
+    };
+
+    // Coloca cada tarjeta en el círculo según pos
+    const render = () => {
+      const n = cards.length;
+      if (!n) return;
+      const fade = Math.min(FADE, n / 2);
+      cards.forEach((card, i) => {
+        let d = i - pos;
+        d -= n * Math.round(d / n);                           // el camino corto hasta el frente: entre -n/2 y n/2
+        const a = Math.abs(d);
+        const phi = d * STEP;
+        const o = Math.max(0, Math.min(1, fade - a));
+        const lift = 14 * (1 - Math.cos(phi * rad));           // las de los lados suben un poco: se siente órbita
+        const s = card.style;
+        s.transform = 'translateZ(' + (-R).toFixed(1) + 'px) rotateY(' + phi.toFixed(2) + 'deg) translateZ(' + R.toFixed(1) + 'px) translateY(' + (-lift).toFixed(1) + 'px)';
+        s.opacity = o.toFixed(3);
+        s.visibility = o < .02 ? 'hidden' : 'visible';
+        s.zIndex = String(100 - Math.round(a * 10));
+        s.setProperty('--sh', Math.min(.55, a * .3).toFixed(3));
+      });
+    };
+
+    const dots = () => {
+      const n = cards.length;
+      const cur = n ? Math.round(wrap(raf ? to : pos, n)) % n : 0;
+      Array.prototype.forEach.call(dotsBox.children, (b, i) => {
+        if (i === cur) b.setAttribute('aria-current', 'true');
+        else b.removeAttribute('aria-current');
+      });
+    };
+
+    const canAuto = () => !userPaused && !motion.paused && inView && !document.hidden && !hovering && !drag && !kbd() && cards.length > 2;
+
+    const schedule = (wait) => {
+      clearTimeout(timer);
+      timer = 0;
+      if (raf || !canAuto()) return;
+      timer = setTimeout(() => {
+        timer = 0;
+        if (!raf && canAuto()) go(Math.round(pos) + 1);
+      }, wait || DWELL);
+    };
+
+    const stop = () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    };
+
+    // Gira hasta la tarjeta target (puede ser mayor que n o negativa: da la vuelta)
+    const go = (target, ms) => {
+      stop();
+      clearTimeout(timer);
+      timer = 0;
+      measure();
+      from = pos;
+      to = target;
+      t0 = performance.now();
+      dur = ms || SPIN;
+      dots();
+      const tick = (now) => {
+        const p = Math.min(1, (now - t0) / dur);
+        pos = from + (to - from) * ease(p);
+        render();
+        if (p < 1) {
+          raf = requestAnimationFrame(tick);
+          return;
+        }
+        raf = 0;
+        pos = wrap(to, cards.length);
+        render();
+        dots();
+        schedule();
+      };
+      raf = requestAnimationFrame(tick);
+    };
+
+    const base = () => (raf ? to : Math.round(pos));
+    const step = (k) => go(base() + k);
+    const shortest = (i) => {
+      const n = cards.length;
+      let d = i - wrap(base(), n);
+      d -= n * Math.round(d / n);
+      return d;
+    };
+
+    const buildDots = () => {
+      dotsBox.textContent = '';
+      cards.forEach((c, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'rnav-dot';
+        b.setAttribute('aria-label', 'Ver alumna ' + (i + 1) + ' de ' + cards.length);
+        b.addEventListener('click', () => { const d = shortest(i); if (d) go(base() + d); });
+        dotsBox.appendChild(b);
+      });
+      dots();
+    };
+
+    // Vuelve a leer qué tarjetas cuentan (sin hidden) y en qué orden; se llama al inicio y cuando cambian
+    // el orden (objetivo elegido) o las tarjetas visibles (una nueva se completa)
+    const refresh = () => {
+      const next = qsa('.chs > .story').filter((c) => !c.hidden);
+      if (next.length === cards.length && next.every((c, i) => c === cards[i])) return;
+      const n0 = cards.length;
+      const front = n0 ? cards[Math.round(wrap(pos, n0)) % n0] : null;
+      const common = cards.filter((c) => next.indexOf(c) > -1);
+      const sameOrder = common.every((c, i) => next.filter((x) => common.indexOf(x) > -1)[i] === c);
+      stop();
+      clearTimeout(timer);
+      timer = 0;
+      cards.forEach((c) => { if (next.indexOf(c) < 0) { c.removeAttribute('style'); } });
+      cards = next;
+      pos = front && sameOrder && next.indexOf(front) > -1 ? next.indexOf(front) : 0;
+      const active = cards.length >= 3;
+      strip.classList.toggle('ring', active);
+      ctl.hidden = !active;
+      if (!active) {
+        cards.forEach((c) => c.removeAttribute('style'));
+        strip.removeAttribute('tabindex');
+        return;
+      }
+      strip.setAttribute('tabindex', '0');
+      measure();
+      buildDots();
+      render();
+      schedule(1400);
+    };
+
+    // Botones
+    ctl.querySelector('.rnav-prev').addEventListener('click', () => step(-1));
+    ctl.querySelector('.rnav-next').addEventListener('click', () => step(1));
+    const paintPause = () => {
+      pp.setAttribute('aria-pressed', userPaused ? 'true' : 'false');
+      pp.setAttribute('aria-label', userPaused ? 'Reanudar el giro de las tarjetas' : 'Pausar el giro de las tarjetas');
+      pp.classList.toggle('is-paused', userPaused);
+    };
+    pp.addEventListener('click', () => {
+      userPaused = !userPaused;
+      paintPause();
+      if (userPaused) { clearTimeout(timer); timer = 0; } else schedule(1200);
+    });
+
+    // Teclado
+    strip.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+    });
+
+    // Ratón: pausa mientras está encima
+    strip.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      hovering = true;
+      clearTimeout(timer);
+      timer = 0;
+    });
+    strip.addEventListener('pointerleave', () => {
+      if (!hovering) return;
+      hovering = false;
+      schedule(1500);
+    });
+
+    // Arrastrar (ratón o dedo): mueve el anillo y al soltar queda en la tarjeta más cercana
+    strip.addEventListener('dragstart', (e) => e.preventDefault());
+    strip.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      drag = { id: e.pointerId, x: e.clientX, p0: base(), moved: false, lx: e.clientX, lt: e.timeStamp, v: 0 };
+      clearTimeout(timer);
+      timer = 0;
+    });
+    strip.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x;
+      if (!drag.moved) {
+        if (Math.abs(dx) < 8) return;
+        drag.moved = true;
+        stop();
+        pos = drag.p0 + (raf ? 0 : 0);
+        strip.classList.add('drag');
+        try { strip.setPointerCapture(e.pointerId); } catch (err) { /* sin captura: sigue funcionando */ }
+      }
+      const dt = e.timeStamp - drag.lt;
+      if (dt > 0) drag.v = (e.clientX - drag.lx) / dt;
+      drag.lx = e.clientX;
+      drag.lt = e.timeStamp;
+      pos = drag.p0 - dx / ((cards.length ? cards[0].offsetWidth : 260) * .7);
+      render();
+    });
+    const endDrag = (e) => {
+      if (!drag || (e && e.pointerId !== drag.id)) return;
+      const d = drag;
+      drag = null;
+      strip.classList.remove('drag');
+      if (d.moved) {
+        shield = true;
+        setTimeout(() => { shield = false; }, 0);
+        const push = Math.abs(d.v) > .45 ? (d.v < 0 ? .5 : -.5) : 0; // un empujón rápido cuenta como una tarjeta más
+        go(Math.round(pos + push), 520);
+      } else schedule(DWELL + 1500);
+    };
+    strip.addEventListener('pointerup', endDrag);
+    strip.addEventListener('pointercancel', endDrag);
+
+    // Tocar una tarjeta de los lados la trae al frente
+    strip.addEventListener('click', (e) => {
+      if (shield) return;
+      const card = e.target.closest ? e.target.closest('.story') : null;
+      const i = cards.indexOf(card);
+      if (i < 0) return;
+      const d = shortest(i);
+      if (d) go(base() + d);
+    });
+
+    // Condiciones de la rotación automática
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { clearTimeout(timer); timer = 0; } else schedule(1200);
+    });
+    strip.addEventListener('focusin', () => { clearTimeout(timer); timer = 0; });
+    strip.addEventListener('focusout', () => schedule(DWELL));
+    ctl.addEventListener('focusin', () => { clearTimeout(timer); timer = 0; });
+    ctl.addEventListener('focusout', () => schedule(DWELL));
+    motion.hooks.push(() => {
+      if (motion.paused) { clearTimeout(timer); timer = 0; } else schedule(1200);
+    });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          inView = en.isIntersecting;
+          if (inView) {
+            strip.classList.add('on');
+            measure();
+            render();
+            schedule(1400);
+          } else { clearTimeout(timer); timer = 0; }
+        });
+      }, { threshold: .3 }).observe(strip);
+    } else strip.classList.add('on');
+
+    // Cambios de tamaño (girar el celular, abrir la página tras la bienvenida) y de tarjetas (orden o ocultas)
+    if ('ResizeObserver' in window) new ResizeObserver(() => { measure(); render(); }).observe(strip);
+    else addEventListener('resize', () => { measure(); render(); });
+    if ('MutationObserver' in window) {
+      let mt = 0;
+      new MutationObserver(() => { clearTimeout(mt); mt = setTimeout(refresh, 30); })
+        .observe(strip, { childList: true, attributes: true, attributeFilter: ['hidden'], subtree: true });
+    }
+
+    paintPause();
+    refresh();
+
+    // Solo para las pruebas automáticas: la página real no expone nada (se activa con window.__AF_TEST = true antes de cargar)
+    if (window.__AF_TEST) {
+      window.__afRing = {
+        set(p) { stop(); clearTimeout(timer); timer = 0; pos = p; render(); dots(); },
+        go(i) { go(i); },
+        get pos() { return pos; },
+        get n() { return cards.length; },
+        get front() { return cards.length ? cards[Math.round(wrap(pos, cards.length)) % cards.length] : null; }
+      };
+    }
   }
 
 
@@ -1435,6 +1782,7 @@
     safe('aparición', initReveal);
     safe('fotos', initPhotos);
     safe('carrusel', initCarousel);
+    safe('anillo', initRing);
     safe('puntos', initDots);
     const quiz = safe('cuestionario', initQuiz);
     safe('pasos', initStepIndicator);

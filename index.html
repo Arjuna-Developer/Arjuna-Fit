@@ -323,6 +323,22 @@
                 >
                   Desinflamar abdomen
                 </button>
+                <button
+                  type="button"
+                  class="ob"
+                  data-g="flacidez"
+                  aria-pressed="false"
+                >
+                  Mejorar la flacidez
+                </button>
+                <button
+                  type="button"
+                  class="ob"
+                  data-g="celulitis"
+                  aria-pressed="false"
+                >
+                  Mejorar la celulitis
+                </button>
                 <button type="button" class="oc" id="oc">Cambiar</button>
               </div>
               <p class="vh" id="ol" role="status" aria-live="polite"></p>
@@ -339,11 +355,11 @@
             </p>
           </div>
         </section>
-        <!-- 1.1b Mi objetivo. El hero pregunta «Mi objetivo es:» con 4 botones; al elegir uno, TODA la página se ajusta:
+        <!-- 1.1b Mi objetivo. El hero pregunta «Mi objetivo es:» con 6 botones; al elegir uno, TODA la página se ajusta:
      el hero, el ciclo, «Lo que anhelas» (con lo que se aprende al tocar cada cosa), la presentación de Arju, los
      beneficios, el orden de las alumnas, las preguntas frecuentes del objetivo, el consejo, el formulario (con su
      mensaje de WhatsApp) y la votación de futuros retos (en la sección de la app). La elección se recuerda mientras dure la visita. Un anuncio puede saltarse la
-     pregunta con una dirección como arjunafit.com/?m=gluteos (m=subir, bajar, gluteos o abdomen).
+     pregunta con una dirección como arjunafit.com/?m=gluteos (m=subir, bajar, gluteos, abdomen, flacidez o celulitis).
      Sin JavaScript, o si este bloque fallara, la página se queda general (con su botón de siempre).
      BIENVENIDA (V8): quien llega sin objetivo (sin ?m=, sin elección recordada y sin un enlace a otra parte de la
      página, como #valoracion) ve primero solo el hero: <html> lleva la marca gt y styles.css (sección 05c) esconde
@@ -361,8 +377,10 @@
             var STORE = "obj"; // lo que se recuerda en sessionStorage mientras dure la visita
             var own = Object.prototype.hasOwnProperty;
 
-            // goal = opción del formulario · order = orden de las alumnas (posiciones del HTML; sin order, el de siempre)
-            // code = código neutro del objetivo para la analítica (A glúteos · B grasa · C abdomen · D masa; ver landing.js)
+            // goal = opción del formulario · order = orden de las alumnas (posiciones del HTML; sin order, el de siempre).
+            // Hoy son 6 tarjetas (0 Entrenador, 1 Maria C., 2 Dayana G., 3 Nancy R., 4 flacidez, 5 celulitis): cada order debe tener
+            // siempre tantas posiciones como tarjetas; si no, el orden se ignora. Las tarjetas 4 y 5 solo se ven con su foto y su frase.
+            // code = código neutro del objetivo para la analítica (A glúteos · B grasa · C abdomen · D masa · E flacidez · F celulitis; ver landing.js)
             // t = textos por data-o (el id que falte se queda con el texto del HTML). rc (resumen sobre el formulario) lo pone landing.js.
             //   hero: ht, h-hero, hl · ciclo: cy, cyb, cyl · «Lo que anhelas»: q1-q4 (botones), l1-l4 (lo que se aprende
             //   al tocar cada uno), mA / mB / mAB (mensaje según lo que marque) · presentación de Arju: ar · beneficios: e1, e3
@@ -375,6 +393,10 @@
             //   (Fat Loss Forever), Pontzer (Burn). Los capítulos y páginas están en la guía v4 y en LEEME.md (sección V7.0).
             //   Regla del brief V7.0: donde los libros no coinciden, la página no toma partido; lo que es criterio de
             //   programación de Arju se dice como criterio, no como evidencia universal.
+            // V8 · paso 2 (flacidez y celulitis): la guía v4 no tiene sección para estos dos objetivos; sus textos salen directo de Contreras
+            //   (The Glute Lab, Cap. 1 y Cap. 14, «Physique training solutions»; Strong Curves, muestra) y McDonald (Vol. 1, Cap. 2 y Cap. 4), con las
+            //   reglas de la guía v4: no llamar «flácida» a la lectora, «tonificar» solo para desmentirlo, sin promesa de eliminar la celulitis, sin
+            //   exposición solar, sin grasa localizada y sin plazos. Lo que los libros no dicen (la piel suelta) no se promete.
             var SEG = {
               subir: {
                 goal: "Aumentar de peso",
@@ -530,7 +552,7 @@
               gluteos: {
                 goal: "Crecer glúteos",
                 code: "A",
-                order: [2, 0, 1, 3],
+                order: [2, 0, 1, 3, 4, 5],
                 // Fuentes: Contreras, Schoenfeld, McDonald, Sims y Bowman
                 t: {
                   ht: "Para crecer tus glúteos",
@@ -605,7 +627,7 @@
               abdomen: {
                 goal: "Desinflamar abdomen",
                 code: "C",
-                order: [3, 0, 1, 2],
+                order: [3, 0, 1, 2, 4, 5],
                 // Fuentes: Bowman, Sims, McDonald, Norton, Pontzer y Contreras
                 t: {
                   ht: "Para tu bienestar abdominal",
@@ -669,6 +691,158 @@
                   ],
                 ],
               },
+              flacidez: {
+                goal: "Mejorar la flacidez",
+                code: "E",
+                order: [4, 0, 1, 2, 3, 5],
+                // Fuentes: Contreras (The Glute Lab y Strong Curves, muestra) y McDonald. Los libros tratan los glúteos y el aspecto «tonificado»;
+                // de la piel suelta no dicen nada, por eso la página no promete nada sobre ella (ver la pregunta de la piel suelta).
+                t: {
+                  ht: "Para mejorar la flacidez",
+                  "h-hero":
+                    "Ganar firmeza con fuerza, entendiendo cómo se construye",
+                  hl: "Entrenamiento de fuerza constante, sin cardio extremo ni dietas que no puedas sostener: un plan pensado para ti y guiado directamente por Arju.",
+                  // Ciclo. Contreras, The Glute Lab, Cap. 14 («My glutes are saggy and weak…»): bajar grasa con cardio excesivo y restricción de calorías, sin construir músculo, no da la forma que se busca.
+                  // Sin «flácida» ni «skinny-fat» (guía v4 §1.3 P3: le pondrían a ella la etiqueta).
+                  cy: "Una situación posible: haces mucho cardio y comes poco para que tu cuerpo se vea más firme. Pasan las semanas, la báscula baja pero tu cuerpo no cambia como esperabas, y no sabes qué cambiar. Es fácil dejarlo.",
+                  cyb: "A veces no falta esfuerzo: falta construir músculo.",
+                  cyl: "Con Arju sabes qué entrenar, cómo ir subiendo la carga y qué esperar, sin cardio extremo ni dietas que no puedas sostener.",
+                  // Lo que anhelas. Grupo A = claridad (1 y 2) · grupo B = resultado y confianza (3 y 4)
+                  q1: "Entender qué da firmeza y qué no.",
+                  q2: "Dejar de probar cosas al azar y seguir un plan.",
+                  q3: "Ver mi cuerpo ganar forma y fuerza, a mi ritmo.",
+                  q4: "Entrenar tranquila, sin pena y acompañada.",
+                  // McDonald, Vol. 1, Cap. 4 («toned» = menos grasa corporal más algo de tamaño muscular); Contreras, The Glute Lab, Cap. 14 («What about yoga, spin, and Pilates?»).
+                  // «Tonifique» solo para desmentirlo.
+                  l1: "Lo que se llama un cuerpo «tonificado» es, en esencia, tener menos grasa corporal junto con algo de tamaño muscular. No existe un ejercicio especial que «tonifique» por separado: lo que cambia cómo se ve el cuerpo es el músculo que ganas.",
+                  // Contreras, The Glute Lab, Cap. 14 (bajar grasa solo con cardio excesivo y restricción de calorías no da la forma buscada; «to gain muscular shape… you have to train hard»).
+                  l2: "Un plan ordenado suele funcionar mejor que probar cosas al azar. La base es el entrenamiento de fuerza, hecho con constancia, y comer bien. Bajar grasa solo con mucho cardio y comiendo muy poco, sin construir músculo, puede no darte la forma que buscas.",
+                  // Contreras y Davis, Strong Curves (muestra): «you can only go as far as your genetics will take you». Sin plazos. La fuerza como señal indirecta: igual que en «Aumentar de peso» (McDonald, Cap. 26).
+                  l3: "Cada cuerpo responde a su ritmo, y hasta dónde llegas depende también de tu genética. No hay un plazo que valga para todas. Además del espejo, mira tu fuerza: si con el tiempo vas sumando peso en tus ejercicios, es una señal, aunque indirecta, de que tu músculo está respondiendo.",
+                  // Contreras, The Glute Lab, apartado sobre la pena de entrenar y sobre divertirse al entrenar
+                  l4: "Si te da pena entrenar con pesas, hay opciones: un rincón tranquilo del gimnasio o hacer buena parte del trabajo en casa. Disfrutar lo que haces suele ayudar a mantenerlo.",
+                  mA: "Quieres claridad: entender qué da firmeza y qué plan seguir. Eso es lo primero que trabajamos juntas.",
+                  mB: "Quieres ver tu cuerpo ganar forma y fuerza. Eso se construye con constancia, y no tienes que hacerlo sola.",
+                  mAB: "Quieres entender lo que haces y ver que vale la pena. Son dos caras de lo mismo, y no tienes que empezar sola.",
+                  ar: "Con Arju aprendes a construir músculo con entrenamiento de fuerza constante, a organizar tu semana y a comer de una forma que puedas sostener, sin cardio extremo ni dietas muy bajas.",
+                  e1: "Arju revisa tu técnica y te explica cada ejercicio, para que entrenes fuerza con constancia y sepas qué hace cada movimiento.",
+                  e3: "Revisamos cómo vas, con tu fuerza y tu técnica además del espejo, y ajustamos tu plan.",
+                  cm3: "Tu valoración gratuita, pensada para tu objetivo de mejorar la flacidez. Si decides continuar, ajustamos tu plan cada semana.",
+                  // Consejo. Contreras, The Glute Lab, Cap. 14 («Why do my glutes look great one day and not the next?»): el agua que retiene el cuerpo cambia cómo se ve.
+                  // Fuerza como señal indirecta (McDonald, Cap. 26 y Cap. 27; ver «Aumentar de peso»).
+                  tp: "Si un día te ves menos firme que ayer, puede que no hayas perdido nada. El agua que retiene el cuerpo cambia con el sueño, la sal, el estrés, el entrenamiento y las hormonas, y eso cambia cómo se ve tu cuerpo de un día a otro. Fíjate también en tu fuerza: si con el tiempo vas sumando peso en tus ejercicios, es una señal, aunque indirecta, de que tu músculo está respondiendo. Esto varía de una persona a otra.",
+                  tc: "No tienes que adivinar qué entrenar. Escríbeme y coordinamos tu valoración: te explico qué da firmeza y qué no, y vamos a tu ritmo.",
+                  fl: "Conoce cómo es entrenar directamente conmigo. Tu valoración es gratuita y sin compromiso de compra: la pensamos para tu objetivo de mejorar la flacidez.",
+                  rc: "Tu objetivo: mejorar la flacidez.",
+                  vq: "¿Qué te gustaría aprender en un futuro reto para ganar firmeza?",
+                  vo1: "Entrenamiento de fuerza",
+                  vo2: "Alimentación que pueda sostener",
+                  vo3: "Cómo medir mis avances",
+                },
+                faq: [
+                  // Contreras, The Glute Lab, Cap. 14 («My glutes are saggy and weak…»); misma idea que la pregunta de firmeza de «Crecer glúteos» (guía v4 §1.3 P3).
+                  [
+                    "¿La flacidez se mejora haciendo mucho cardio?",
+                    "Bajar grasa solo con mucho cardio y comiendo muy poco, sin construir músculo, puede no darte la forma que buscas. La firmeza se construye con músculo, y el músculo se construye con entrenamiento de fuerza constante. Por eso tu plan se basa en fuerza, con el cardio que disfrutes, como caminar.",
+                  ],
+                  // McDonald, Vol. 1, Cap. 4 («toned») y Contreras, The Glute Lab, Cap. 14 («What about yoga, spin, and Pilates?»). «Tonifique» solo para desmentirlo.
+                  [
+                    "¿Hay un ejercicio que tonifique?",
+                    "No existe un ejercicio especial que «tonifique» por separado. Lo que se llama un cuerpo «tonificado» es, en esencia, tener menos grasa corporal junto con algo de tamaño muscular. Por eso lo que cambia cómo se ve el cuerpo es el músculo que ganas, y el entrenamiento de fuerza es la base de tu plan.",
+                  ],
+                  // Misma respuesta que en «Aumentar de peso» (guía v4 §4.3 P3: McDonald, Cap. 4 p. 38, Cap. 5 p. 48 y Cap. 14 p. 146; Contreras y Davis, Strong Curves, Cap. 4; Sims, ROAR, Cap. 1).
+                  [
+                    "¿Me voy a ver demasiado musculosa o voluminosa?",
+                    "Para la mayoría de las mujeres no es un riesgo real: tienen niveles de testosterona normalmente bajos y el músculo crece despacio. Lo que sí pasa es que algunas mujeres se sienten voluminosas en las primeras semanas de entrenar con pesas. Se debe al agua y al carbohidrato que el músculo empieza a guardar, y esa sensación se pasa. Arju te acompaña en esas primeras semanas.",
+                  ],
+                  // Ningún libro base trata la piel suelta: no se promete nada y se remite a una profesional de la salud. [POR CONFIRMAR con Arju]
+                  [
+                    "¿Y si lo que me preocupa es la piel suelta?",
+                    "De la piel suelta, los libros en los que nos basamos no dicen qué hacer, así que no prometemos nada sobre ella. Si te preocupa, conviene que te evalúe una profesional de la salud. Lo que sí podemos hacer, y lo que esos libros describen para dar forma, es construir músculo con entrenamiento de fuerza y cuidar tu alimentación.",
+                  ],
+                  // Contreras y Davis, Strong Curves (muestra): «you can only go as far as your genetics will take you». Contreras, The Glute Lab, Cap. 14: se dice cómo se construye la forma, no cuánto tarda: sin plazo.
+                  [
+                    "¿Cuánto tarda en notarse?",
+                    "No hay un plazo que valga para todas: cada cuerpo responde a su ritmo, y hasta dónde llegas depende también de tu genética. Lo que sí sabemos es cómo se construye la forma: con entrenamiento de fuerza constante. Mientras tanto, mira algo más que el espejo. Tu fuerza, por ejemplo si vas sumando peso en tus ejercicios, es una señal, aunque indirecta, de que el músculo está respondiendo. Si pasa un buen tiempo sin cambios, Arju ajusta tu plan.",
+                  ],
+                ],
+              },
+              celulitis: {
+                goal: "Mejorar la celulitis",
+                code: "F",
+                order: [5, 0, 1, 2, 3, 4],
+                // Fuentes: Contreras (The Glute Lab, Cap. 14, «Physique training solutions») y McDonald (Vol. 1, Cap. 2).
+                // Reglas del brief V7.0 que se mantienen (correcciones 4 y 5): SIN exposición solar, SIN promesa de eliminarla, SIN grasa localizada, SIN plazos.
+                // Lo que dicen los libros es un ENFOQUE, no un resultado: «ningún método por sí solo ha demostrado ser muy eficaz» (no «no hay crema que la elimine», que dice más que el libro).
+                t: {
+                  ht: "Para mejorar la celulitis",
+                  "h-hero":
+                    "Entender la celulitis y trabajar lo que sí está en tus manos",
+                  hl: "Entrenamiento, alimentación, sueño y manejo del estrés, sin promesas milagrosas: un plan pensado para ti y guiado directamente por Arju.",
+                  // Ciclo. Contreras, Cap. 14: «certain tools, devices, therapies, supplements, and creams have been purported to rid the body of cellulite» («se dice que»).
+                  cy: "Una situación posible: pruebas una crema, un aparato o un suplemento de los que dicen eliminar la celulitis. Pasan las semanas, no ves lo que esperabas y no sabes qué más probar. Es fácil dejarlo.",
+                  cyb: "A veces no falta constancia: falta saber qué esperar.",
+                  cyl: "Con Arju sabes qué es normal, qué sí está en tus manos y qué hacer hoy, sin promesas que no se pueden cumplir.",
+                  // Lo que anhelas. Grupo A = claridad (1 y 2) · grupo B = resultado y confianza (3 y 4)
+                  q1: "Entender qué es la celulitis y por qué aparece.",
+                  q2: "Saber qué sí está en mis manos.",
+                  q3: "Sentirme más cómoda con mi cuerpo mientras entreno, a mi ritmo.",
+                  q4: "Entrenar tranquila, sin pena y acompañada.",
+                  // Contreras, Cap. 14 («cellulite is a natural physiological occurrence in the thighs and buttocks of women»); McDonald, Cap. 2 (el estrógeno engrosa el tejido conectivo del tren inferior,
+                  // «the primary cause of cellulite»; «partially genetic»). «Se explica sobre todo» = «primary cause»: no se suaviza ni se endurece.
+                  l1: "La celulitis es algo natural en los muslos y glúteos de la mujer. Se explica sobre todo porque el estrógeno engrosa el tejido conectivo de la parte baja del cuerpo y la grasa se asoma a través de él. Además, tenerla o no parece depender en parte de la genética.",
+                  // Contreras, Cap. 14 («No single method in the research has been shown to be highly effective»; enfoque completo: entrenar fuerte, dormir bien, comer nutritivo, manejar el estrés);
+                  // McDonald, Cap. 2 («fat loss generally improves its appearance»). Sin exposición solar y sin «déficit calórico» (no se dan cifras ni se manda a restringir).
+                  l2: "Ningún método por sí solo ha demostrado ser muy eficaz contra la celulitis. Lo que sí se recomienda es un enfoque completo: entrenar con fuerza, dormir bien, comer nutritivo y manejar el estrés. Si además buscas bajar grasa, hacerlo de forma sostenible suele mejorar su apariencia.",
+                  // Contreras, Cap. 14: «Every woman I've ever trained has had some degree of cellulite» (experiencia del autor, no estadística: se dice como tal).
+                  l3: "No hay un plazo ni un resultado que valga para todas, y por eso no prometemos que desaparezca. Uno de los autores en los que nos basamos cuenta que todas las mujeres que ha entrenado tenían algún grado de celulitis. Lo que sí puedes ir viendo es lo que depende de ti: entrenar con constancia, dormir mejor y comer nutritivo.",
+                  // Contreras, The Glute Lab, apartado sobre la pena de entrenar y sobre divertirse al entrenar
+                  l4: "Si te da pena entrenar con pesas, hay opciones: un rincón tranquilo del gimnasio o hacer buena parte del trabajo en casa. Disfrutar lo que haces suele ayudar a mantenerlo.",
+                  mA: "Quieres claridad: entender qué es la celulitis y qué sí está en tus manos. Eso es lo primero que trabajamos juntas.",
+                  mB: "Quieres sentirte más cómoda con tu cuerpo. Eso se construye de a poco, y no tienes que hacerlo sola.",
+                  mAB: "Quieres entender lo que pasa y sentirte cómoda. Son dos caras de lo mismo, y no tienes que empezar sola.",
+                  ar: "Con Arju aprendes qué es la celulitis y qué sí está en tus manos, y organizas tu semana con entrenamiento de fuerza, descanso, comida nutritiva y manejo del estrés.",
+                  e1: "Arju revisa cómo entrenas y te explica cada ejercicio, para que el entrenamiento de fuerza sea la base de tu plan y lo hagas con tranquilidad.",
+                  e3: "Revisamos cómo vas, con tu fuerza, tu energía y cómo te sientes además del espejo, y ajustamos tu plan.",
+                  cm3: "Tu valoración gratuita, pensada para tu objetivo de mejorar la celulitis. Si decides continuar, ajustamos tu plan cada semana.",
+                  // Consejo. Contreras, Cap. 14 (ningún método por sí solo ha demostrado ser muy eficaz; enfoque completo).
+                  tp: "Antes de gastar en cremas, aparatos o suplementos que prometen eliminar la celulitis, recuerda que, según los libros en los que nos basamos, ningún método por sí solo ha demostrado ser muy eficaz. Lo que sí se recomienda es un enfoque completo: entrenar con fuerza, dormir bien, comer nutritivo y manejar el estrés. Y mide tu progreso por lo que depende de ti: tu fuerza, tu constancia y tu descanso. Esto varía de una persona a otra.",
+                  tc: "No tienes que probarlo todo sola. Escríbeme y coordinamos tu valoración: te explico qué sí está en tus manos y vamos a tu ritmo.",
+                  fl: "Conoce cómo es entrenar directamente conmigo. Tu valoración es gratuita y sin compromiso de compra: la pensamos para tu objetivo de mejorar la celulitis.",
+                  rc: "Tu objetivo: mejorar la celulitis.",
+                  vq: "¿Qué te gustaría incluir en un futuro reto para mejorar la celulitis?",
+                  vo1: "Entender por qué aparece",
+                  vo2: "Entrenamiento de fuerza",
+                  vo3: "Sueño, comida y manejo del estrés",
+                },
+                faq: [
+                  // Misma respuesta aprobada en «Crecer glúteos» (guía v4 §1.3 P4; Contreras, Cap. 14; McDonald, Cap. 2). Sin promesa de eliminarla.
+                  [
+                    "¿Se puede eliminar la celulitis?",
+                    "No prometemos que desaparezca. La celulitis es algo natural en los muslos y glúteos de la mujer, es terca y ningún método por sí solo ha demostrado ser muy eficaz contra ella. Lo que sí se recomienda es un enfoque completo: entrenar con fuerza, dormir bien, comer nutritivo y manejar el estrés. Te acompañamos en lo que sí está en tus manos.",
+                  ],
+                  // McDonald, Vol. 1, Cap. 2 (estrógeno y tejido conectivo; «not a different type of fat»; «partially genetic»); Contreras, Cap. 14.
+                  [
+                    "¿Por qué tengo celulitis?",
+                    "Es muy común, y no significa que estés haciendo algo mal. Se explica sobre todo porque el estrógeno engrosa el tejido conectivo de la piel y la grasa de la parte baja del cuerpo, y la grasa se asoma a través de él. La celulitis no es un tipo de grasa distinto, y tenerla o no parece depender en parte de la genética.",
+                  ],
+                  // McDonald, Cap. 2 («fat loss generally improves its appearance»); Contreras, Cap. 14 (spot reduction: muy difícil, si no imposible). Sin grasa localizada.
+                  [
+                    "Si bajo de peso, ¿desaparece la celulitis?",
+                    "No se puede prometer. Si buscas bajar grasa, hacerlo de forma sostenible suele mejorar su apariencia, pero es muy difícil, si no imposible, elegir de qué zona se baja, y no hay garantía de que desaparezca. Lo que sí está en tus manos es entrenar con fuerza, dormir bien, comer nutritivo y manejar el estrés.",
+                  ],
+                  // Contreras, Cap. 14 («purported to rid the body of cellulite»; «No single method in the research…»). La última frase (tratamiento médico) NO sale de los libros. [POR CONFIRMAR con Arju]
+                  [
+                    "¿Sirven las cremas, los aparatos o los suplementos?",
+                    "Se dice que algunas herramientas, aparatos, terapias, suplementos y cremas eliminan la celulitis. Pero según los libros en los que nos basamos, ningún método por sí solo ha demostrado ser muy eficaz contra ella. Por eso no prometemos nada con ellos. Si te interesa un tratamiento médico, consúltalo con una profesional de la salud.",
+                  ],
+                  // Sin plazo (guía v4 §1.3: «el libro dice cómo se construye la forma, no cuánto tarda»). Fuerza como señal indirecta: McDonald, Cap. 26 y Cap. 27.
+                  [
+                    "¿Cuánto tarda en notarse?",
+                    "No hay un plazo que valga para todas, y tampoco una garantía: ningún método por sí solo ha demostrado ser muy eficaz contra la celulitis. Por eso miramos lo que sí depende de ti: que entrenes con constancia, que duermas mejor y que comas nutritivo. Y mira algo más que el espejo: si con el tiempo vas sumando peso en tus ejercicios, tu fuerza está mejorando. Arju ajusta tu plan cuando haga falta.",
+                  ],
+                ],
+              },
             };
             // Palabras que se aceptan en ?m= (sin importar mayúsculas ni tildes)
             var ALIAS = {
@@ -692,6 +866,8 @@
                 "vientre",
                 "desinflamar",
               ],
+              flacidez: ["flacidez", "flacida", "firmeza", "firme"],
+              celulitis: ["celulitis", "celulite", "cellulite"],
             };
 
             var cur = ""; // objetivo actual ("" = todavía no eligió)
@@ -1242,7 +1418,15 @@
         </section>
         <!-- 2.3 Ellas ya lo están haciendo: foto + una frase corta de cada alumna.
      Las fotos salen de arjunafit.com/assets/img/recomendaciones/ (las mismas de la página anterior).
-     Para fotos de cambios (antes y después) solo cambia el src. Si una foto no carga, se ve su inicial. -->
+     Para fotos de cambios (antes y después) solo cambia el src. Si una foto no carga, se ve su inicial.
+     Las dos últimas tarjetas (flacidez y celulitis) nacen ocultas y salen solas cuando se cumplen las dos cosas:
+       1) su foto real reemplaza a la de reserva: assets/img/recomendaciones/flacidez.png o celulitis.png (hoy son un punto
+          transparente de 1 px; sube tu foto con el mismo nombre, vertical 4:5, por ejemplo 800 x 1000 px), y
+       2) su frase (<blockquote>) tiene texto.
+     (Lo decide landing.js, sección 17: la foto debe medir más de 8 px de ancho.)
+     Para completarlas solo cambia dentro de cada tarjeta: el nombre (<b>), edad y ciudad (<small>), la frase (<blockquote>)
+     y, si quieres, el tiempo sobre la foto (<span class="mo">). Sin foto o sin frase no se ve nada: no queda ninguna tarjeta a medias.
+     La frase debe ser real, de la alumna y con su permiso; sin prometer que la celulitis o la flacidez desaparecen ni plazos. -->
         <section class="sc" data-evo="Con confianza" aria-labelledby="h-ellas">
           <div class="w wide ctr">
             <h2 class="rv" id="h-ellas">Ellas ya lo están haciendo</h2>
@@ -1339,6 +1523,52 @@
                   <blockquote>
                     En un mes me ayudó a desinflamar mi abdomen y tonificar
                   </blockquote>
+                </figcaption>
+              </figure>
+              <!-- Tarjeta 5 · Flacidez (sale sola con su foto real y una frase) -->
+              <figure
+                class="story rvd"
+                role="listitem"
+                data-d="u"
+                data-ob="flacidez"
+                style="--i: 4"
+                hidden
+              >
+                <div class="pho" data-i="A">
+                  <img
+                    src="https://arjunafit.com/assets/img/recomendaciones/flacidez.png"
+                    alt="Foto de una alumna de ArjunaFit"
+                    width="320"
+                    height="400"
+                    onerror="this.hidden = true"
+                  /><span class="mo"></span>
+                </div>
+                <figcaption>
+                  <b>Alumna de ArjunaFit</b><small></small>
+                  <blockquote></blockquote>
+                </figcaption>
+              </figure>
+              <!-- Tarjeta 6 · Celulitis (sale sola con su foto real y una frase) -->
+              <figure
+                class="story rvd"
+                role="listitem"
+                data-d="u"
+                data-ob="celulitis"
+                style="--i: 5"
+                hidden
+              >
+                <div class="pho" data-i="A">
+                  <img
+                    src="https://arjunafit.com/assets/img/recomendaciones/celulitis.png"
+                    alt="Foto de una alumna de ArjunaFit"
+                    width="320"
+                    height="400"
+                    onerror="this.hidden = true"
+                  /><span class="mo"></span>
+                </div>
+                <figcaption>
+                  <b>Alumna de ArjunaFit</b><small></small>
+                  <blockquote></blockquote>
                 </figcaption>
               </figure>
             </div>
@@ -1865,6 +2095,20 @@
                           name="o"
                           value="Desinflamar abdomen"
                         /><span>Desinflamar abdomen</span></label
+                      >
+                      <label class="opt"
+                        ><input
+                          type="radio"
+                          name="o"
+                          value="Mejorar la flacidez"
+                        /><span>Mejorar la flacidez</span></label
+                      >
+                      <label class="opt"
+                        ><input
+                          type="radio"
+                          name="o"
+                          value="Mejorar la celulitis"
+                        /><span>Mejorar la celulitis</span></label
                       >
                       <label class="opt"
                         ><input

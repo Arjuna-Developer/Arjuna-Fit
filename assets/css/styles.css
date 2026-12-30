@@ -33,6 +33,8 @@
    26 · Accesibilidad y casos especiales (foco, contraste alto, colores forzados, celular horizontal,
         respaldo sin JavaScript en 26b, pausa de animaciones en 26c, V7.0 en 26d: lo que se aprende al tocar,
         línea de Arju, consejo y votación de futuros retos)
+   26e · Anillo 3D de alumnas (.chs.ring) y sus controles (.rnav)
+   26f · Botones con relieve 3D sutil (.btn, .ob, .rl, .gr)
    27 · Movimiento reducido (debe ir al final)
 
    REGLAS DE ORDEN
@@ -515,9 +517,9 @@ main:focus { /* recibe el foco al saltar: sin recuadro */
   animation-delay: .12s;
 }
 
-@media (min-width: 640px) { /* los cuatro en una fila */
+@media (min-width: 640px) { /* los seis objetivos en dos filas de tres */
   .og-g {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -597,7 +599,7 @@ main:focus { /* recibe el foco al saltar: sin recuadro */
   }
 
   .og-g {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .ob {
@@ -660,6 +662,13 @@ main:focus { /* recibe el foco al saltar: sin recuadro */
   border-color: rgba(255, 200, 87, .5);
 }
 
+@media (max-width: 639px) { /* seis objetivos en tres filas: botones un poco más bajos para que «Quiero mi valoración gratuita» no quede cortado */
+  .js.gt .ob {
+    min-height: 52px;
+    padding: 6px 10px;
+  }
+}
+
 .js.gt .t .btn {
   background: transparent;
   color: var(--lk);
@@ -667,11 +676,11 @@ main:focus { /* recibe el foco al saltar: sin recuadro */
   box-shadow: none;
 }
 
-@media (min-width: 1024px) { /* escritorio, con los objetivos a la vista: cuadrícula de 2 columnas (con 4 queda 2 × 2; el reloj sigue a la derecha) */
+@media (min-width: 1024px) { /* escritorio, con los objetivos a la vista: cuadrícula que se acomoda al ancho (6 objetivos: 3 × 2 si caben, 2 × 3 si no; el reloj sigue a la derecha) */
   .js.ow .og-g {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    max-width: 460px;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    max-width: 640px;
   }
 
   .js.ow .ob {
@@ -1991,7 +2000,8 @@ select {
 /* ==========================================================================
    15 · ELLAS YA LO ESTÁN HACIENDO
    Tarjetas .story: foto (.pho) + meses (.mo) + nombre + una frase corta.
-   En celular se deslizan de lado (.chs); desde 760 px van en 4 columnas.
+   En celular se deslizan de lado (.chs); desde 760 px van hasta 4 por fila (con 5 o 6, la última fila queda centrada).
+   Las tarjetas de flacidez y celulitis llevan hidden: salen solas con su foto y su frase (index.html, bloque 2.3).
    Si una foto no carga, el HTML la oculta y se ve la inicial (data-i).
    El brillo de cristal viene de la sección 20.
    ========================================================================== */
@@ -2029,6 +2039,10 @@ select {
   scroll-snap-align: start;
   transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   transition: transform .25s ease-out, border-color .4s;
+}
+
+.story[hidden] { /* display:flex de .story le ganaría al atributo hidden */
+  display: none;
 }
 
 .pho { /* foto 4:5 con degradado de respaldo */
@@ -2078,6 +2092,11 @@ select {
   letter-spacing: .04em;
   color: #241326;
   background: #ffc857;
+}
+
+.mo:empty,
+.story small:empty { /* partes opcionales: sin texto no se ve nada */
+  display: none;
 }
 
 .story figcaption {
@@ -2482,13 +2501,19 @@ footer p { /* aviso de salud */
     animation-name: enter-left;
   }
 
-  .chs { /* fotos: 4 columnas en vez de deslizar */
-    grid-auto-flow: row;
-    grid-template-columns: repeat(4, 1fr);
-    grid-auto-columns: auto;
+  .chs { /* fotos: hasta 4 por fila en vez de deslizar; con 5 o 6, la última fila queda centrada */
+    --chs-gap: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--chs-gap);
     margin: 22px 0 0;
     padding: 0 0 22px;
     overflow: visible;
+  }
+
+  .chs > .story {
+    flex: 0 0 calc((100% - 3 * var(--chs-gap)) / 4);
   }
 
   .sw {
@@ -3391,7 +3416,7 @@ body.lt .split-app .sp-v::after {
 
   /* 2.3 Alumnas */
   .chs {
-    gap: 20px;
+    --chs-gap: 20px;
     margin-top: 40px;
   }
 
@@ -4145,6 +4170,374 @@ html:not(.js) .vote { /* sin objetivo elegido (o sin JavaScript) no hay nada que
 
   .ql .ql-t {
     font-size: 1.06rem;
+  }
+}
+
+
+/* ==========================================================================
+   26e · ANILLO 3D DE ALUMNAS (.chs.ring) Y SUS CONTROLES (.rnav)
+   landing.js (sección 17b) le pone .ring a la franja .chs cuando hay 3 o más tarjetas visibles y la
+   persona no pidió «menos movimiento»; si no, queda la franja de siempre (sección 15).
+   Todas las tarjetas ocupan la misma celda (grid-area: 1 / 1) y el JS las coloca en círculo con
+   transform; por eso la altura del anillo es la de la tarjeta más alta. El ancho de cada tarjeta es --rw.
+   ========================================================================== */
+.chs.ring {
+  --rw: clamp(228px, 64vw, 316px); /* ancho de cada tarjeta */
+  display: grid;
+  grid-auto-flow: row;
+  grid-auto-columns: auto;
+  justify-content: center;
+  justify-items: center;
+  align-items: stretch;
+  gap: 0;
+  margin: 14px -22px 0;
+  padding: 22px 22px 36px;
+  overflow: hidden;
+  overflow: clip; /* recorta a los lados sin crear scroll (el foco no puede desplazar el anillo) */
+  perspective: calc(var(--rw) * 3.4);
+  perspective-origin: 50% 40%;
+  scroll-snap-type: none;
+  touch-action: pan-y; /* el dedo arrastra de lado el anillo y sigue subiendo y bajando la página */
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity .8s ease, transform .8s cubic-bezier(.2, .8, .2, 1);
+}
+
+.chs.ring.on {
+  opacity: 1;
+  transform: none;
+}
+
+.chs.ring.drag {
+  cursor: grabbing;
+}
+
+.chs.ring > .story {
+  grid-area: 1 / 1;
+  position: relative;
+  width: var(--rw);
+  min-width: 0;
+  max-width: none;
+  flex: none;
+  scroll-snap-align: none;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  will-change: transform, opacity;
+  animation: none !important; /* la entrada escalonada de .rvd no aplica: el anillo entra completo (.on) */
+  transition: border-color .4s;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none; /* sobre el cristal se transparentaría la tarjeta de atrás */
+  background: var(--gl-hl), var(--gl-tint), #120a2a; /* mismo tinte, pero opaco */
+}
+
+.chs.ring > .story::after { /* sombra de profundidad: las tarjetas de los lados se ven más oscuras (--sh lo pone el JS) */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(4, 5, 11, var(--sh, 0));
+  pointer-events: none;
+}
+
+.chs.ring ~ .sw { /* «Desliza para ver más» ya no hace falta: el anillo tiene botones y puntos */
+  display: none;
+}
+
+.rnav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: -8px 0 10px;
+}
+
+.rnav[hidden] {
+  display: none;
+}
+
+.rnav-dots {
+  display: flex;
+  align-items: center;
+}
+
+.rnav-dot { /* zona táctil de 24 px; el punto visible es el ::before */
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.rnav-dot::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .4);
+  transition: width .3s, background-color .3s;
+}
+
+.rnav-dot[aria-current="true"]::before {
+  width: 22px;
+  background: var(--ac);
+}
+
+.rnav-b {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, .3);
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, .04)), rgba(34, 14, 70, .78);
+  color: var(--tx);
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32), inset 0 -2px 0 rgba(0, 0, 0, .3), 0 3px 0 rgba(8, 3, 24, .65), 0 10px 18px -8px rgba(0, 0, 0, .6);
+  transition: transform .15s, box-shadow .15s;
+}
+
+.rnav-b svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rnav-b:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, .45), 0 1px 0 rgba(8, 3, 24, .65);
+}
+
+.rnav-pp .i-play,
+.rnav-pp.is-paused .i-pause {
+  display: none;
+}
+
+.rnav-pp.is-paused .i-play {
+  display: block;
+}
+
+.rnav-pp .i-play path {
+  fill: currentColor;
+}
+
+@media (forced-colors: active) {
+  .rnav-b {
+    border: 2px solid ButtonText;
+  }
+
+  .rnav-dot[aria-current="true"]::before {
+    background: Highlight;
+  }
+}
+
+
+/* ==========================================================================
+   26f · BOTONES CON RELIEVE 3D SUTIL (.btn, .ob, .rl, .gr)
+   Mismo tamaño, color y texto de siempre: solo cambia el acabado. Luz arriba,
+   un «canto» sólido abajo (da el relieve) y una sombra suave. Al tocar, el
+   botón se hunde; con ratón sube un poco y le pasa un brillo (una vez).
+   Los colores salen de los tokens --bt-* y --ob-* (dorado en oscuro; ciruela
+   en body.lt). Con colores forzados todo esto se apaga (abajo).
+   ========================================================================== */
+:root,
+.top,
+.fcard,
+.dock { /* .top, .fcard y .dock son siempre oscuros y su botón es dorado también en body.lt (lo mismo que hacen con --btn arriba) */
+  --bt-hi: #ffe092;       /* parte alta del dorado */
+  --bt-lo: #f2ab3a;       /* parte baja */
+  --bt-edge: #b8791c;     /* canto */
+  --bt-in: rgba(255, 255, 255, .7);   /* filo de luz arriba */
+  --bt-shade: rgba(140, 80, 8, .3);   /* sombra interior abajo */
+  --bt-gloss: rgba(255, 255, 255, .38);
+  --bt-drop: rgba(0, 0, 0, .38);
+  --bt-glow: rgba(255, 200, 87, .2);
+  --bt-ts: 0 1px 0 rgba(255, 255, 255, .4);
+  --ob-hi: rgba(255, 255, 255, .13);
+  --ob-edge: rgba(0, 0, 0, .4);
+}
+
+body.lt {
+  --bt-hi: #52305f;
+  --bt-lo: #1a0b23;
+  --bt-edge: #0a0410;
+  --bt-in: rgba(255, 255, 255, .26);
+  --bt-shade: rgba(0, 0, 0, .35);
+  --bt-gloss: rgba(255, 255, 255, .2);
+  --bt-drop: rgba(43, 22, 51, .45);
+  --bt-glow: rgba(43, 22, 51, .2);
+  --bt-ts: 0 -1px 0 rgba(0, 0, 0, .4);
+  --ob-hi: rgba(255, 255, 255, .6);
+  --ob-edge: rgba(43, 22, 51, .3);
+}
+
+.btn { /* botón principal */
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    linear-gradient(180deg, var(--bt-gloss) 0, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(180deg, var(--bt-hi) 0, var(--btn) 48%, var(--bt-lo) 100%);
+  text-shadow: var(--bt-ts);
+  box-shadow:
+    inset 0 1px 0 var(--bt-in),
+    inset 0 -2px 0 var(--bt-shade),
+    0 3px 0 var(--bt-edge),
+    0 14px 26px -8px var(--bt-drop),
+    0 0 26px var(--bt-glow);
+  transition: filter .2s, transform .2s, box-shadow .2s;
+}
+
+.btn::before { /* brillo que cruza el botón con el ratón encima (ver más abajo) */
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  width: 42%;
+  background: linear-gradient(105deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .4) 50%, rgba(255, 255, 255, 0));
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-140%) skewX(-18deg);
+}
+
+.btn:active { /* se hunde: el canto casi desaparece */
+  transform: translateY(2px);
+  filter: brightness(.97);
+  box-shadow:
+    inset 0 1px 0 var(--bt-in),
+    inset 0 -1px 0 var(--bt-shade),
+    0 1px 0 var(--bt-edge),
+    0 6px 12px -4px var(--bt-drop);
+}
+
+.btn:disabled {
+  box-shadow:
+    inset 0 1px 0 var(--bt-in),
+    0 2px 0 var(--bt-edge);
+}
+
+.top .hcta { /* el del header es más pequeño: relieve más fino */
+  box-shadow:
+    inset 0 1px 0 var(--bt-in),
+    inset 0 -1px 0 var(--bt-shade),
+    0 2px 0 var(--bt-edge),
+    0 8px 16px -6px var(--bt-drop);
+}
+
+.js.gt .t .btn { /* con la bienvenida abierta el botón del inicio es de contorno: sin relieve */
+  text-shadow: none;
+}
+
+.js.gt .t .btn::before {
+  display: none;
+}
+
+/* Objetivos de la bienvenida (.ob): botones de cristal con un poco de volumen */
+.ob {
+  background-image: linear-gradient(180deg, var(--ob-hi), rgba(255, 255, 255, 0) 58%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .2),
+    inset 0 -2px 0 rgba(0, 0, 0, .16),
+    0 3px 0 var(--ob-edge),
+    0 10px 20px -8px rgba(0, 0, 0, .3);
+  transition: border-color .3s, background-color .3s, transform .2s, box-shadow .2s;
+}
+
+.ob[aria-pressed="true"]:not(.ob-go) { /* el elegido: dorado suave y su canto dorado */
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, 0) 58%),
+    linear-gradient(90deg, rgba(255, 200, 87, .22), var(--sf));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .24),
+    inset 0 -2px 0 rgba(150, 86, 10, .2),
+    0 3px 0 rgba(184, 121, 28, .6),
+    0 10px 24px -8px var(--bt-glow);
+}
+
+.ob:not(.ob-go):active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .14),
+    inset 0 -1px 0 rgba(0, 0, 0, .2),
+    0 1px 0 var(--ob-edge),
+    0 4px 10px -4px rgba(0, 0, 0, .3);
+}
+
+.rl,
+.gr { /* botones de contorno: solo un filo de luz y un canto fino */
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .14),
+    0 2px 0 var(--ob-edge);
+}
+
+.rl:disabled {
+  box-shadow: none;
+}
+
+@media (hover: hover) { /* solo con ratón: sube un poco y gana canto */
+  .btn:not(:disabled):hover {
+    box-shadow:
+      inset 0 1px 0 var(--bt-in),
+      inset 0 -2px 0 var(--bt-shade),
+      0 5px 0 var(--bt-edge),
+      0 18px 30px -8px var(--bt-drop),
+      0 0 32px var(--bt-glow);
+  }
+
+  .btn:not(:disabled):active { /* el :active de arriba gana al :hover también con el ratón */
+    transform: translateY(2px);
+    box-shadow:
+      inset 0 1px 0 var(--bt-in),
+      inset 0 -1px 0 var(--bt-shade),
+      0 1px 0 var(--bt-edge),
+      0 6px 12px -4px var(--bt-drop);
+  }
+
+  .ob:not(.ob-go):hover {
+    transform: translateY(-2px);
+    border-color: var(--ac);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .24),
+      inset 0 -2px 0 rgba(0, 0, 0, .16),
+      0 5px 0 var(--ob-edge),
+      0 14px 24px -8px rgba(0, 0, 0, .34);
+  }
+
+  .ob:not(.ob-go):active {
+    transform: translateY(2px);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .btn:not(:disabled):hover::before {
+    opacity: 1;
+    transform: translateX(330%) skewX(-18deg);
+    transition: transform .75s cubic-bezier(.2, .7, .2, 1);
+  }
+}
+
+@media (forced-colors: active) { /* colores forzados: sin degradados ni brillos, solo el borde de la sección 26 */
+  .btn,
+  .ob {
+    background-image: none;
+    text-shadow: none;
+  }
+
+  .btn::before {
+    display: none;
   }
 }
 
