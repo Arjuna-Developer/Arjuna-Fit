@@ -1096,7 +1096,8 @@
             // ¿Esta visita empieza en la bienvenida? No si ya trae un destino (#valoracion, #oferta…) ni con ?diag.
             function gateWanted() {
               var h = w.location.hash || "";
-              if (h && h !== "#" && h !== "#index" && h !== "#main") return false;
+              if (h && h !== "#" && h !== "#index" && h !== "#main")
+                return false;
               return !/[?&]diag(=|&|$)/.test(w.location.search || "");
             }
 
@@ -1139,15 +1140,24 @@
                     var group = b.parentNode;
                     group.className += " go"; // los demás se apagan y el elegido abre su aro
                     b.className += " ob-go";
-                    w.setTimeout(function () {
-                      group.className = group.className.replace(/(^|\s)go(?=\s|$)/g, "");
-                      b.className = b.className.replace(/(^|\s)ob-go(?=\s|$)/g, "");
-                      try {
-                        choose(key, "selector", true, true);
-                      } catch (e) {} // si algo fallara al elegir, la página igual se abre
-                      open(true);
-                      busy = false;
-                    }, calm ? 0 : 620);
+                    w.setTimeout(
+                      function () {
+                        group.className = group.className.replace(
+                          /(^|\s)go(?=\s|$)/g,
+                          "",
+                        );
+                        b.className = b.className.replace(
+                          /(^|\s)ob-go(?=\s|$)/g,
+                          "",
+                        );
+                        try {
+                          choose(key, "selector", true, true);
+                        } catch (e) {} // si algo fallara al elegir, la página igual se abre
+                        open(true);
+                        busy = false;
+                      },
+                      calm ? 0 : 620,
+                    );
                   });
                 })(btns[i]);
               }
@@ -1175,14 +1185,25 @@
 
               // Camino directo: un enlace a otra parte de la página (el botón «Quiero mi valoración gratuita») despliega
               // todo y sigue hasta su destino. #index y #main (volver al inicio, saltar al contenido) no cuentan.
-              d.addEventListener("click", function (e) {
-                if (!gateOn()) return;
-                var a = e.target;
-                while (a && a.nodeName !== "A") a = a.parentNode;
-                var h = a && a.getAttribute ? a.getAttribute("href") || "" : "";
-                if (h.charAt(0) !== "#" || h === "#" || h === "#index" || h === "#main") return;
-                open(false);
-              }, true);
+              d.addEventListener(
+                "click",
+                function (e) {
+                  if (!gateOn()) return;
+                  var a = e.target;
+                  while (a && a.nodeName !== "A") a = a.parentNode;
+                  var h =
+                    a && a.getAttribute ? a.getAttribute("href") || "" : "";
+                  if (
+                    h.charAt(0) !== "#" ||
+                    h === "#" ||
+                    h === "#index" ||
+                    h === "#main"
+                  )
+                    return;
+                  open(false);
+                },
+                true,
+              );
 
               // el resto de la página todavía no existe: se vuelve a aplicar cuando termine de cargar
               d.addEventListener("DOMContentLoaded", function () {
@@ -1536,16 +1557,18 @@
               >
                 <div class="pho" data-i="A">
                   <img
-                    src="https://arjunafit.com/assets/img/recomendaciones/flacidez.png"
+                    src="https://arjunafit.com/assets/img/recomendaciones/5.png"
                     alt="Foto de una alumna de ArjunaFit"
                     width="320"
                     height="400"
                     onerror="this.hidden = true"
-                  /><span class="mo"></span>
+                  /><span class="mo">3 meses</span>
                 </div>
                 <figcaption>
-                  <b>Alumna de ArjunaFit</b><small></small>
-                  <blockquote></blockquote>
+                  <b>Sara V</b><small>25 años · Nueva York</small>
+                  <blockquote>
+                    Me ayudó a combatir la celulitis y sentirme mejor
+                  </blockquote>
                 </figcaption>
               </figure>
               <!-- Tarjeta 6 · Celulitis (sale sola con su foto real y una frase) -->
@@ -1559,7 +1582,7 @@
               >
                 <div class="pho" data-i="A">
                   <img
-                    src="https://arjunafit.com/assets/img/recomendaciones/celulitis.png"
+                    src="https://arjunafit.com/assets/img/recomendaciones/6.png"
                     alt="Foto de una alumna de ArjunaFit"
                     width="320"
                     height="400"
@@ -1567,8 +1590,10 @@
                   /><span class="mo"></span>
                 </div>
                 <figcaption>
-                  <b>Alumna de ArjunaFit</b><small></small>
-                  <blockquote></blockquote>
+                  <b>Paloma G</b><small>40 años · Texas</small>
+                  <blockquote>
+                    Me ayudó a combatir la flacidez y verme un poco mas firme
+                  </blockquote>
                 </figcaption>
               </figure>
             </div>
@@ -2222,7 +2247,8 @@
                   </li>
                 </ol>
                 <p class="fine">
-                  ¿Necesitas pensarlo? <a
+                  ¿Necesitas pensarlo?
+                  <a
                     class="tap"
                     href="https://wa.me/573209497919?text=Hola%20Arju%2C%20tengo%20una%20duda%20antes%20de%20empezar"
                     data-wa="Hola Arju, tengo una duda antes de empezar"
