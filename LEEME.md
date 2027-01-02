@@ -14,6 +14,7 @@ El diseño y la lógica están separados del contenido para que cada cosa se enc
 > - **Paso 2b · Tarjetas de flacidez y celulitis (bloque 2.3).** La franja «Ellas ya lo están haciendo» tiene dos tarjetas más, **ocultas hasta estar completas**: salen solas cuando su foto real reemplaza a la de reserva (`assets/img/recomendaciones/flacidez.png` y `celulitis.png`, hoy un punto transparente de 1 px) **y** su frase tiene texto. Mientras tanto, la página se ve exactamente igual que antes. Cómo completarlas: «Fotos de las alumnas (bloque 2.3)».
 > - **Paso 4a · Anillo 3D de las alumnas (bloque 2.3).** Las tarjetas de «Ellas ya lo están haciendo» giran en círculo, como un carrusel en 3D sin fin: la de enfrente se ve completa, las de los lados se inclinan y las de atrás se desvanecen y vuelven a aparecer. Gira sola (una tarjeta cada ~4,8 s), se detiene si pasas el cursor, tocas, enfocas o pulsas pausa, y se maneja con flechas, puntos, teclado (← →) o arrastrando. Con «menos movimiento» del dispositivo, con menos de 3 tarjetas o sin JavaScript queda la franja de siempre. Más abajo: «El anillo 3D de las alumnas (paso 4a)».
 > - **Paso 4b · Botones con relieve 3D sutil.** Los botones dorados (`.btn`; ciruela en modo claro), los seis objetivos de la bienvenida (`.ob`) y los de contorno (`.rl`, `.gr`) ganan luz arriba, un canto abajo y sombra suave; se hunden al tocar y, con ratón, suben un poco y les pasa un brillo. Mismo tamaño, color y texto. Más abajo: «Botones con relieve (paso 4b)».
+> - **Paso 5 · Cristal (glassmorphism).** Botones, cards, formulario, teléfono de la app y anillo de alumnas pasan a vidrio esmerilado: cuerpo translúcido con desenfoque, canto de luz de 1 px (lavanda arriba, ámbar abajo), reflejo y sombra suave. Los colores son los de siempre (azul noche, ámbar y toque violeta). Se agregaron dos manchas de color suaves y fijas al fondo para que el cristal se note. Mismo tamaño, textos y estructura. Más abajo: «Cristal unificado (paso 5)».
 > - **Dist.** Después de cambiar `index.html`, `styles.css` o `landing.js`, corre `python3 build.py` y luego `python3 build.py --check` (ver «Dist: regenerar y comprobar»).
 
 ---
@@ -22,7 +23,7 @@ El diseño y la lógica están separados del contenido para que cada cosa se enc
 
 ```
 index.html                       La página: solo textos y estructura
-assets/css/styles.css            Todo el diseño, en 27 secciones numeradas (la 05b es el selector de objetivo, la 26b el respaldo sin JavaScript, la 26d lo nuevo de la V7.0, la 26e el anillo 3D de las alumnas y la 26f los botones con relieve; la 21 y la 22 ya no se usan)
+assets/css/styles.css            Todo el diseño, en 27 secciones numeradas (la 05b es el selector de objetivo, la 26b el respaldo sin JavaScript, la 26d lo nuevo de la V7.0, la 26e el anillo 3D de las alumnas, la 26f los botones con relieve y la 26g el cristal unificado; la 21 y la 22 ya no se usan)
 assets/js/landing.js             Toda la lógica, en 20 secciones numeradas (la 07 es «Lo que anhelas», la 13b el botón «Pausar animaciones», la 17b es el anillo 3D de las alumnas, la 19 conecta el objetivo con el resto y la 19b es la votación)
 assets/js/diag.js                Panel de diagnóstico: solo se carga con arjunafit.com/?diag
 assets/img/logo-arjunafit.webp   Logo redondo (favicon, header y teléfono)
@@ -353,6 +354,7 @@ Sin elegir nada (o con JavaScript apagado) se ve la página general: «Entrena c
 | Colores, tipografía y cristal | `styles.css` | 01 · TOKENS |
 | Velocidad del anillo de alumnas | `landing.js` | 17b · ANILLO 3D → `SPIN` y `DWELL` |
 | Acabado (relieve) de los botones | `styles.css` | 26f · BOTONES CON RELIEVE → tokens `--bt-*` y `--ob-*` |
+| Cristal (desenfoque, canto de luz, brillos y manchas de fondo) | `styles.css` | 26g · CRISTAL UNIFICADO → tokens `--gx-*`, `--gl-*` y `--bt-a-*` |
 | Textos, títulos, preguntas | `index.html` | Cada bloque tiene un comentario con su número (1.1, 2.3, 3.1…) |
 
 ---
@@ -395,7 +397,20 @@ Está todo en `styles.css`, sección 26f. Mismo tamaño, color y texto de siempr
 
 - **Colores.** Salen de los tokens `--bt-*` (botón principal) y `--ob-*` (objetivos y botones de contorno). Por defecto son dorados; en `body.lt` (fondo claro) el botón es ciruela. El header (`.top`), el formulario (`.fcard`) y la barra de abajo (`.dock`) son siempre oscuros y su botón es siempre dorado, igual que ya lo hacían con `--btn`.
 - **Si cambias `--btn`** en un lugar nuevo, agrega ese lugar al primer bloque de la sección 26f (`:root, .top, .fcard, .dock`) o el relieve saldrá con los colores del modo claro.
-- **El botón de contorno de la bienvenida** (`.js.gt .t .btn`) no lleva relieve a propósito.
+- **El botón de contorno de la bienvenida** (`.js.gt .t .btn`) no lleva relieve a propósito (en el paso 5 pasó a vidrio transparente).
+
+### Cristal unificado (paso 5)
+
+Está todo en `styles.css`, sección 26g (que afina la 20 y la 26f). Una sola receta de vidrio esmerilado para toda la página: cuerpo translúcido con desenfoque, un canto de luz de 1 px (lavanda arriba y a la izquierda, violeta a la derecha, ámbar abajo), un reflejo diagonal arriba, un eco cálido abajo y una sombra suave con resplandor violeta. Los colores son los de la página; no se usan azules ni rosas nuevos.
+
+- **Segunda pasada (vidrio marcado).** El final de la 26g sube la transparencia, el canto (1,5 px), el reflejo en franja y el grosor interior. Los tintes (`--gl-tint`) deben ser colores, no degradados. Sin JavaScript queda un amanecer fijo, pero el formulario y el anillo siguen necesitando JavaScript: los visores de archivos del celular no lo ejecutan.
+- **Qué lleva desenfoque real.** Las cards, tarjetas, el video, la leyenda, el formulario y los botones sueltos (objetivos, botón principal, «Revelar»). Lo que va dentro de otra superficie con desenfoque (campos, opciones, tarjetas del teléfono) se emula con degradados y filos: desenfocar algo ya desenfocado no se ve y gasta batería. El anillo 3D de alumnas tampoco lleva desenfoque (26e): se emula, y ahora es siempre vidrio oscuro con letra clara (también en modo claro).
+- **Formulario.** Vidrio oscuro casi cerrado (violeta al 84 %) a propósito: con un tinte más abierto, sobre el amanecer dorado se vuelve marrón y los campos se leen peor. Los bordes de los campos no cambiaron (siguen cumpliendo 3:1).
+- **Botones.** Siguen hundiéndose al tocar y subiendo con el ratón (paso 4b), pero el canto duro es ahora un canto de vidrio translúcido, con un filo de luz arriba. Dorado en modo oscuro y ciruela en modo claro (tokens `--bt-a-*`).
+- **Manchas de fondo.** Dos resplandores suaves y fijos (violeta arriba a la derecha, lavanda abajo a la izquierda) sobre `#gl`, para que el cristal tenga algo que desenfocar. Si no te gustan, borra el bloque «Resplandores de fondo» de la 26g.
+- **Ajustar.** Intensidad del canto: `--gx-t`, `--gx-r`, `--gx-b`, `--gx-l`. Desenfoque: `--gl-blur` (cards) y `--gx-bb` (botones). Tinte del cristal: `--gl-tint`. Radio de las cards: `--gx-r1`.
+- **Respaldos.** Sin `backdrop-filter`, con «reducir transparencia» del sistema o con colores forzados, el cristal se vuelve casi opaco o se apaga y quedan los bordes de siempre.
+- **En celulares.** El desenfoque baja (12 px en cards, 6 px en botones) para cuidar la batería.
 
 ---
 

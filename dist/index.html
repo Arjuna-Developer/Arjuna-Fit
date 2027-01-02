@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- dist generado por build.py. Origen: index.html a5632ae4bc0a · styles.css 493c40efa619 · landing.js b30799ab14bd -->
+<!-- dist generado por build.py. Origen: index.html 34c9df1cdd3d · styles.css 3e96884ad8e5 · landing.js b30799ab14bd -->
 <html lang="es-CO">
   <head>
     <meta charset="utf-8" />
@@ -279,6 +279,7 @@
         línea de Arju, consejo y votación de futuros retos)
    26e · Anillo 3D de alumnas (.chs.ring) y sus controles (.rnav)
    26f · Botones con relieve 3D sutil (.btn, .ob, .rl, .gr)
+   26g · Cristal unificado (glassmorphism): botones, formulario, cards y mockup (afina la 20 y la 26f)
    27 · Movimiento reducido (debe ir al final)
 
    REGLAS DE ORDEN
@@ -4787,6 +4788,546 @@ body.lt {
 
 
 /* ==========================================================================
+   26g · CRISTAL UNIFICADO (glassmorphism en botones, formulario, cards y mockup)
+   Una sola receta de vidrio esmerilado para toda la página (V8, paso 5):
+   · cuerpo translúcido con desenfoque real y un velo lechoso;
+   · canto de luz de 1 px: lavanda arriba y a la izquierda, violeta a la derecha
+     y ámbar del amanecer abajo (un color por lado: --gx-t, -r, -b y -l);
+   · reflejo diagonal arriba, eco cálido abajo y filo de luz interior (--gl-hl y --gl-hi);
+   · sombra suave con un resplandor violeta (--gl-sh).
+   Colores: los de la página (azul noche, ámbar y toque violeta). No se usan
+   los azules ni los rosas de otras páginas.
+   Desenfoque real solo en lo que va directamente sobre el fondo (cards, tarjetas,
+   formulario, botones sueltos). Lo que va DENTRO de una superficie con
+   desenfoque (campos, opciones, tarjetas del teléfono) se emula con degradados y
+   filos (--gx-in): desenfocar algo ya desenfocado no se ve y gasta batería.
+   El anillo 3D (26e) tampoco lleva desenfoque: se emula, siempre en vidrio oscuro.
+   Los botones conservan el hundimiento al tocar de la 26f, pero el canto duro
+   pasa a ser un canto de vidrio translúcido.
+   Va después de la 26f para ganarle; la 27 sigue al final.
+   Respaldos al final de este bloque: sin backdrop-filter, «reducir transparencia»
+   y colores forzados.
+   ========================================================================== */
+:root,
+.fcard,
+.phone,
+.chs.ring > .story { /* vidrio oscuro: por defecto, y siempre en el formulario, el teléfono y el anillo */
+  --gx-t: rgba(226, 217, 255, .8);   /* canto superior: lavanda clara */
+  --gx-r: rgba(167, 139, 250, .52);  /* derecho: violeta */
+  --gx-b: rgba(255, 200, 87, .5);    /* inferior: ámbar del amanecer */
+  --gx-l: rgba(255, 255, 255, .5);   /* izquierdo: blanco suave */
+  --gx-edge: var(--gx-t) var(--gx-r) var(--gx-b) var(--gx-l);
+  --gx-soft: rgba(226, 217, 255, .42) rgba(255, 255, 255, .1) rgba(255, 200, 87, .3) rgba(255, 255, 255, .22); /* canto más suave para piezas pequeñas */
+  --gx-warm: rgba(255, 200, 87, .12);
+  --gx-in: linear-gradient(165deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .04) 55%, rgba(255, 255, 255, .08)); /* vidrio sin desenfoque */
+  --gl-tint: rgba(36, 16, 80, .56);
+  --gl-hl: linear-gradient(125deg, rgba(255, 255, 255, .22) 0, rgba(255, 255, 255, .07) 24%, rgba(255, 255, 255, 0) 46%),
+           linear-gradient(180deg, rgba(255, 255, 255, .08) 0, rgba(255, 255, 255, 0) 40%),
+           linear-gradient(315deg, rgba(255, 200, 87, .1) 0, rgba(255, 200, 87, 0) 32%);
+  --gl-bd: rgba(255, 255, 255, .22);
+  --gl-hi: rgba(255, 255, 255, .45);
+  --gl-sh: 0 22px 48px -22px rgba(6, 3, 20, .82), 0 0 34px -14px rgba(139, 92, 246, .5);
+}
+
+:root {
+  --gl-blur: 18px;
+  --gx-bb: 10px;     /* desenfoque de los botones */
+  --gx-r1: 22px;     /* radio de cards y tarjetas */
+}
+
+body.lt { /* vidrio claro: velo blanco con el mismo canto */
+  --gx-t: rgba(255, 255, 255, .98);
+  --gx-r: rgba(167, 139, 250, .55);
+  --gx-b: rgba(230, 140, 40, .5);
+  --gx-l: rgba(255, 255, 255, .85);
+  --gx-soft: rgba(255, 255, 255, .9) rgba(255, 255, 255, .5) rgba(230, 140, 40, .3) rgba(255, 255, 255, .7);
+  --gx-warm: rgba(255, 170, 70, .16);
+  --gx-in: linear-gradient(165deg, rgba(255, 255, 255, .75), rgba(255, 255, 255, .25) 55%, rgba(255, 255, 255, .45));
+  --gl-tint: rgba(255, 255, 255, .3);
+  --gl-hl: linear-gradient(125deg, rgba(255, 255, 255, .75) 0, rgba(255, 255, 255, .22) 26%, rgba(255, 255, 255, 0) 50%),
+           linear-gradient(180deg, rgba(255, 255, 255, .4) 0, rgba(255, 255, 255, 0) 44%),
+           linear-gradient(315deg, rgba(255, 170, 70, .14) 0, rgba(255, 170, 70, 0) 34%);
+  --gl-bd: rgba(255, 255, 255, .8);
+  --gl-hi: rgba(255, 255, 255, .98);
+  --gl-sh: 0 22px 46px -24px rgba(74, 18, 56, .5), 0 0 30px -16px rgba(139, 92, 246, .4);
+}
+
+/* Cuerpo del botón dorado (o ciruela en modo claro): translúcido, con rebordes de luz */
+:root,
+.top,
+.fcard,
+.dock {
+  --bt-a-hi: rgba(255, 224, 146, .94);
+  --bt-a-mid: rgba(255, 200, 87, .92);
+  --bt-a-lo: rgba(242, 171, 58, .94);
+  --bt-gl1: rgba(255, 255, 255, .52);   /* brillo suave arriba */
+  --bt-gl2: rgba(255, 255, 255, .26);   /* reflejo diagonal */
+  --bt-rim-t: rgba(255, 255, 255, .9);  /* filo de luz arriba y a la izquierda */
+  --bt-rim-b: rgba(150, 86, 10, .5);    /* filo bajo, a la derecha y abajo */
+  --bt-edge-t: rgba(184, 121, 28, .5);  /* canto de espesor, translúcido */
+}
+
+body.lt {
+  --bt-a-hi: rgba(82, 48, 95, .94);
+  --bt-a-mid: rgba(43, 22, 51, .93);
+  --bt-a-lo: rgba(26, 11, 35, .95);
+  --bt-gl1: rgba(255, 255, 255, .16);
+  --bt-gl2: rgba(255, 255, 255, .1);
+  --bt-rim-t: rgba(255, 255, 255, .5);
+  --bt-rim-b: rgba(0, 0, 0, .5);
+  --bt-edge-t: rgba(10, 4, 16, .5);
+}
+
+/* ---- Resplandores de fondo: un poco de color detrás del cristal para que el desenfoque se note.
+        Son dos manchas suaves y fijas (violeta y lavanda) sobre #gl; el amanecer lo sigue pintando landing.js. ---- */
+#gl {
+  overflow: hidden;
+}
+
+#gl::before,
+#gl::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translateZ(0); /* capa propia: no se repinta cuando landing.js cambia el degradado */
+}
+
+#gl::before { /* violeta, arriba a la derecha */
+  top: -18vmax;
+  right: -26vmax;
+  width: 64vmax;
+  height: 64vmax;
+  background: radial-gradient(closest-side, rgba(139, 92, 246, .34), rgba(139, 92, 246, .12) 55%, transparent);
+}
+
+#gl::after { /* lavanda, abajo a la izquierda (un ámbar aquí vuelve marrón el cristal) */
+  bottom: -22vmax;
+  left: -24vmax;
+  width: 56vmax;
+  height: 56vmax;
+  background: radial-gradient(closest-side, rgba(167, 139, 250, .22), rgba(167, 139, 250, .07) 55%, transparent);
+}
+
+body.lt #gl::before,
+body.lt #gl::after {
+  opacity: .4;
+}
+
+/* ---- Cards, tarjetas, video, leyenda y pastillas: desenfoque real + canto de luz ---- */
+.gl,
+.card,
+.story,
+.gk,
+.cap,
+.pa,
+.toast,
+.vs > div {
+  border-color: var(--gx-edge);
+  -webkit-backdrop-filter: blur(var(--gl-blur)) saturate(170%);
+  backdrop-filter: blur(var(--gl-blur)) saturate(170%);
+  box-shadow: inset 0 1px 0 var(--gl-hi), inset 0 -16px 24px -18px var(--gx-warm), var(--gl-sh);
+}
+
+.card,
+.story,
+.vs > div {
+  border-radius: var(--gx-r1);
+}
+
+/* ---- Anillo 3D: sin desenfoque (26e), así que el vidrio se emula; siempre oscuro y con letra clara ---- */
+.chs.ring > .story {
+  --tx: #f8f8f8;
+  --mu: #c4c7d6;
+  --lk: #ffd98a;
+  --ln: rgba(255, 255, 255, .22);
+  background: var(--gl-hl), var(--gl-tint), linear-gradient(160deg, #1f1152, #120a2a 72%);
+  box-shadow: inset 0 1px 0 var(--gl-hi), inset 0 -16px 24px -18px var(--gx-warm), 0 18px 40px -18px rgba(4, 2, 14, .85), 0 0 30px -12px rgba(139, 92, 246, .5);
+}
+
+/* ---- Formulario: cristal oscuro, un poco más cerrado para que los campos se lean bien ---- */
+.fcard {
+  --gl-tint: rgba(34, 14, 82, .9); /* violeta casi cerrado: sobre el amanecer dorado un tinte más abierto se vuelve marrón */
+  background: var(--gl-hl), var(--gl-tint);
+  -webkit-backdrop-filter: blur(calc(var(--gl-blur) + 4px)) saturate(120%);
+  backdrop-filter: blur(calc(var(--gl-blur) + 4px)) saturate(120%);
+  border-color: var(--gx-edge);
+  border-radius: 26px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), inset 0 -20px 30px -22px var(--gx-warm), 0 28px 60px -26px rgba(4, 2, 14, .85), 0 0 46px -14px rgba(139, 92, 246, .5);
+}
+
+/* Campos, selector de país y opciones: vidrio por dentro (sin desenfoque). El borde NO cambia: sigue en --ctl (3:1) */
+form input,
+form select {
+  background: var(--gx-in), rgba(8, 3, 26, .26);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 -1px 0 rgba(0, 0, 0, .2), 0 1px 0 rgba(255, 255, 255, .05);
+}
+
+.tel-country {
+  background: var(--gx-in), rgba(8, 3, 26, .26);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 -1px 0 rgba(0, 0, 0, .2), 0 1px 0 rgba(255, 255, 255, .05);
+}
+
+.opt span {
+  background: var(--gx-in), rgba(8, 3, 26, .22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), inset 0 -1px 0 rgba(0, 0, 0, .18);
+}
+
+.opt input:checked + span {
+  background: linear-gradient(180deg, rgba(255, 226, 150, .34), rgba(255, 200, 87, .14)), rgba(8, 3, 26, .22);
+  box-shadow: inset 0 0 0 1px var(--ac), inset 0 1px 0 rgba(255, 255, 255, .4), 0 0 18px -4px rgba(255, 200, 87, .5);
+}
+
+/* ---- Botón principal: vidrio dorado (en modo claro, vidrio ciruela) ---- */
+.btn {
+  background:
+    linear-gradient(180deg, var(--bt-gl1) 0, rgba(255, 255, 255, .1) 42%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(130deg, var(--bt-gl2) 0, rgba(255, 255, 255, 0) 36%),
+    linear-gradient(180deg, var(--bt-a-hi) 0, var(--bt-a-mid) 50%, var(--bt-a-lo) 100%);
+  -webkit-backdrop-filter: blur(var(--gx-bb)) saturate(170%);
+  backdrop-filter: blur(var(--gx-bb)) saturate(170%);
+  box-shadow:
+    inset 1px 1px 0 var(--bt-rim-t),
+    inset -1px -1px 0 var(--bt-rim-b),
+    inset 0 -10px 16px -8px var(--bt-shade),
+    0 2px 0 var(--bt-edge-t),
+    0 14px 28px -10px var(--bt-drop),
+    0 0 28px var(--bt-glow);
+}
+
+.btn:active {
+  box-shadow:
+    inset 1px 1px 0 var(--bt-rim-t),
+    inset -1px -1px 0 var(--bt-rim-b),
+    inset 0 -6px 10px -6px var(--bt-shade),
+    0 1px 0 var(--bt-edge-t),
+    0 6px 12px -4px var(--bt-drop);
+}
+
+.top .hcta { /* el del header es más pequeño y va dentro de una barra con desenfoque */
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow:
+    inset 1px 1px 0 var(--bt-rim-t),
+    inset -1px -1px 0 var(--bt-rim-b),
+    inset 0 -6px 10px -6px var(--bt-shade),
+    0 8px 16px -6px var(--bt-drop);
+}
+
+.fcard .btn,
+.card .btn,
+.story .btn,
+.gl .btn,
+.dock .btn { /* dentro de una superficie con desenfoque no hace falta otro */
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.js.gt .t .btn { /* en la bienvenida el botón es de contorno: aquí, vidrio transparente */
+  background: var(--gx-in); /* solo degradado: el color de fondo sigue transparente (botón de contorno, no dorado lleno) */
+  border-color: var(--gx-edge);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 10px 22px -12px rgba(0, 0, 0, .55);
+}
+
+/* ---- Objetivos (.ob), «Revelar» y «Ver más» (.rl, .gr): vidrio claro sobre el fondo ---- */
+.ob {
+  background: var(--gx-in), var(--sf);
+  -webkit-backdrop-filter: blur(var(--gx-bb)) saturate(160%);
+  backdrop-filter: blur(var(--gx-bb)) saturate(160%);
+  border-color: var(--gx-edge);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32), inset 0 -10px 16px -12px var(--gx-warm), 0 10px 20px -12px rgba(0, 0, 0, .45);
+}
+
+.ob[aria-pressed="true"]:not(.ob-go) { /* el elegido: vidrio dorado */
+  background: linear-gradient(180deg, rgba(255, 226, 150, .34), rgba(255, 200, 87, .1)), var(--sf);
+  border-color: var(--ac);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), inset 0 0 22px -8px rgba(255, 200, 87, .55), 0 0 22px -8px var(--bt-glow), 0 10px 20px -12px rgba(0, 0, 0, .4);
+}
+
+.rl,
+.gr {
+  background: var(--gx-in), rgba(255, 255, 255, .03);
+  -webkit-backdrop-filter: blur(8px) saturate(160%);
+  backdrop-filter: blur(8px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 8px 18px -10px rgba(0, 0, 0, .4);
+}
+
+.rl:disabled {
+  box-shadow: none;
+}
+
+@media (hover: hover) {
+  .btn:not(:disabled):hover {
+    box-shadow:
+      inset 1px 1px 0 var(--bt-rim-t),
+      inset -1px -1px 0 var(--bt-rim-b),
+      inset 0 -10px 16px -8px var(--bt-shade),
+      0 4px 0 var(--bt-edge-t),
+      0 18px 32px -10px var(--bt-drop),
+      0 0 34px var(--bt-glow);
+  }
+
+  .btn:not(:disabled):active {
+    transform: translateY(2px);
+    box-shadow:
+      inset 1px 1px 0 var(--bt-rim-t),
+      inset -1px -1px 0 var(--bt-rim-b),
+      inset 0 -6px 10px -6px var(--bt-shade),
+      0 1px 0 var(--bt-edge-t),
+      0 6px 12px -4px var(--bt-drop);
+  }
+
+  .ob:not(.ob-go):hover {
+    transform: translateY(-2px);
+    border-color: var(--ac);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .42), inset 0 0 20px -8px var(--bt-glow), 0 14px 26px -12px rgba(0, 0, 0, .5), 0 0 22px -8px var(--bt-glow);
+  }
+}
+
+/* ---- Controles del anillo: círculos de vidrio oscuro, con la flecha siempre clara ---- */
+.rnav-b {
+  color: #f8f8f8;
+  background: var(--gx-in), rgba(36, 16, 80, .5);
+  -webkit-backdrop-filter: blur(8px) saturate(160%);
+  backdrop-filter: blur(8px) saturate(160%);
+  border-color: var(--gx-edge);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), inset 0 -1px 0 rgba(0, 0, 0, .25), 0 10px 18px -8px rgba(0, 0, 0, .6);
+}
+
+.rnav-b:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, .4), 0 2px 6px -2px rgba(0, 0, 0, .5);
+}
+
+/* ---- Mockup (teléfono): marco de vidrio oscuro y piezas de vidrio por dentro ---- */
+.phone {
+  background: linear-gradient(165deg, rgba(42, 24, 100, .8), rgba(10, 7, 28, .93) 62%);
+  border-color: var(--gx-edge);
+  box-shadow:
+    0 0 0 6px rgba(255, 255, 255, .07),
+    0 0 0 7px rgba(226, 217, 255, .16),
+    inset 0 1px 0 rgba(255, 255, 255, .4),
+    inset 0 0 46px rgba(139, 92, 246, .2),
+    0 0 80px rgba(139, 92, 246, .42),
+    0 34px 60px -24px rgba(0, 0, 0, .65);
+}
+
+.scr-card {
+  background: var(--gx-in), rgba(255, 255, 255, .02);
+  border-color: var(--gx-soft);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18);
+}
+
+.tabs {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .02));
+  border-top-color: rgba(226, 217, 255, .3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14);
+}
+
+.vthumb {
+  background: linear-gradient(125deg, rgba(255, 255, 255, .24), rgba(255, 255, 255, 0) 42%), linear-gradient(135deg, #6D28FF, #1b1240);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), inset 0 0 0 1px rgba(226, 217, 255, .2);
+}
+
+.bub.u {
+  background: linear-gradient(180deg, rgba(150, 110, 255, .95), rgba(109, 40, 255, .92));
+  border: 1px solid rgba(226, 217, 255, .4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 8px 16px -8px rgba(109, 40, 255, .7);
+}
+
+.bub.a {
+  background: var(--gx-in), rgba(255, 255, 255, .02);
+  border: 1px solid;
+  border-color: var(--gx-soft);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16);
+}
+
+/* ---- Pantallas más chicas: menos desenfoque en lo pequeño (cuida la batería) ---- */
+@media (max-width: 759px) {
+  :root {
+    --gl-blur: 12px;
+    --gx-bb: 6px;
+  }
+
+  .rl,
+  .gr,
+  .rnav-b {
+    -webkit-backdrop-filter: blur(6px) saturate(160%);
+    backdrop-filter: blur(6px) saturate(160%);
+  }
+}
+
+/* ==== Vidrio marcado (segunda pasada del paso 5): más transparencia, canto de 1,5 px,
+   reflejo en franja y grosor interior en cada botón y superficie ==== */
+:root, .fcard, .phone, .chs.ring > .story {
+  --gx-t: rgba(255, 255, 255, .92);
+  --gx-r: rgba(186, 160, 255, .75);
+  --gx-b: rgba(255, 204, 100, .78);
+  --gx-l: rgba(255, 255, 255, .7);
+  --gx-in: linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, .14) 40%, rgba(255, 255, 255, 0) 50%),
+           linear-gradient(180deg, rgba(255, 255, 255, .24) 0, rgba(255, 255, 255, .07) 48%, rgba(255, 255, 255, .03) 52%, rgba(255, 255, 255, .13) 100%);
+  --gl-tint: rgba(112, 78, 214, .2);
+  --gl-hl: linear-gradient(115deg, rgba(255, 255, 255, 0) 28%, rgba(255, 255, 255, .13) 37%, rgba(255, 255, 255, 0) 47%),
+           linear-gradient(135deg, rgba(255, 255, 255, .34) 0, rgba(255, 255, 255, .06) 30%, rgba(255, 255, 255, 0) 45%),
+           linear-gradient(315deg, rgba(255, 200, 87, .2) 0, rgba(255, 200, 87, 0) 34%);
+  --gl-hi: rgba(255, 255, 255, .75);
+}
+
+body.lt {
+  --gl-tint: rgba(255, 255, 255, .3);
+  --gx-in: linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, .55) 40%, rgba(255, 255, 255, 0) 50%),
+           linear-gradient(180deg, rgba(255, 255, 255, .72) 0, rgba(255, 255, 255, .26) 50%, rgba(255, 255, 255, .5) 100%);
+}
+
+:root, .top, .fcard, .dock { /* botón principal: vidrio dorado que deja ver lo de atrás */
+  --bt-a-hi: rgba(255, 218, 122, .92);
+  --bt-a-mid: rgba(255, 196, 70, .88);
+  --bt-a-lo: rgba(255, 180, 48, .95);
+  --bt-gl1: rgba(255, 255, 255, .72);
+  --bt-gl2: rgba(255, 255, 255, .42);
+  --bt-rim-t: rgba(255, 255, 255, .98);
+  --bt-rim-b: rgba(255, 244, 214, .7);
+}
+
+body.lt {
+  --bt-a-hi: rgba(72, 36, 92, .93);
+  --bt-a-mid: rgba(43, 18, 56, .9);
+  --bt-a-lo: rgba(52, 22, 70, .94);
+  --bt-gl1: rgba(255, 255, 255, .26);
+  --bt-gl2: rgba(255, 255, 255, .18);
+  --bt-rim-t: rgba(255, 255, 255, .85);
+  --bt-rim-b: rgba(255, 196, 120, .55);
+}
+
+#gl::before { background: radial-gradient(closest-side, rgba(150, 100, 255, .62), rgba(139, 92, 246, .24) 55%, transparent); }
+#gl::after { background: radial-gradient(closest-side, rgba(214, 132, 255, .42), rgba(167, 139, 250, .16) 55%, transparent); }
+
+form input::placeholder {
+  color: #d9d4ee;
+  opacity: 1;
+}
+
+/* En la zona clara las manchas violetas se apagan: el dorado del amanecer queda limpio */
+body.lt #gl::before,
+body.lt #gl::after {
+  opacity: 0;
+}
+
+/* Sin JavaScript el amanecer no se puede animar: queda uno fijo, con letra clara legible */
+html:not(.js) #gl { background: linear-gradient(180deg, #04050b 0, #0b1030 30%, #2a1b52 65%, #5a2a78 88%, #8a3a86 100%); }
+
+.gl, .card, .story, .gk, .cap, .pa, .toast, .vs > div, .fcard, .ob, .rnav-b, .phone {
+  border-width: 1.5px;
+}
+
+.gl, .card, .story, .gk, .cap, .pa, .toast, .vs > div {
+  -webkit-backdrop-filter: blur(var(--gl-blur)) saturate(185%) brightness(1.08);
+  backdrop-filter: blur(var(--gl-blur)) saturate(185%) brightness(1.08);
+  box-shadow: inset 0 1px 0 var(--gl-hi), inset 0 0 26px rgba(255, 255, 255, .11), inset 0 -18px 26px -18px var(--gx-warm), var(--gl-sh);
+}
+
+.chs.ring > .story {
+  background: var(--gl-hl), var(--gl-tint), linear-gradient(160deg, rgba(58, 34, 132, .82), rgba(22, 10, 56, .86) 72%);
+  box-shadow: inset 0 1px 0 var(--gl-hi), inset 0 0 26px rgba(255, 255, 255, .12), 0 18px 40px -18px rgba(4, 2, 14, .85), 0 0 34px -10px rgba(150, 110, 255, .7);
+}
+
+.fcard {
+  --gl-tint: rgba(44, 16, 106, .84);
+  -webkit-backdrop-filter: blur(28px) saturate(115%);
+  backdrop-filter: blur(28px) saturate(115%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 0 34px rgba(255, 255, 255, .12), 0 28px 60px -26px rgba(4, 2, 14, .85), 0 0 46px -14px rgba(150, 110, 255, .7);
+}
+
+.ob, .rl, .gr {
+  -webkit-backdrop-filter: blur(var(--gx-bb)) saturate(190%) brightness(1.1);
+  backdrop-filter: blur(var(--gx-bb)) saturate(190%) brightness(1.1);
+}
+
+.ob {
+  background: var(--gx-in), rgba(255, 255, 255, .03);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 -2px 0 rgba(255, 214, 140, .35), inset 0 0 18px rgba(255, 255, 255, .12), 0 10px 22px -12px rgba(0, 0, 0, .55);
+}
+
+.js.gt .t .btn {
+  border-width: 1.5px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 0 18px rgba(255, 255, 255, .14), 0 10px 22px -12px rgba(0, 0, 0, .55);
+}
+
+/* ---- Respaldos: «reducir transparencia», navegador sin desenfoque y colores forzados ---- */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --gl-blur: 0px;
+    --gx-bb: 0px;
+    --gl-tint: rgba(30, 12, 60, .96);
+  }
+
+  body.lt {
+    --gl-tint: rgba(255, 255, 255, .86);
+  }
+
+  .fcard {
+    --gl-tint: rgba(26, 12, 58, .97);
+  }
+
+  .rl,
+  .gr,
+  .rnav-b {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .rl,
+  .gr {
+    background: var(--gx-in), rgba(30, 12, 60, .9);
+  }
+}
+
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  :root {
+    --gl-tint: rgba(30, 12, 60, .92);
+  }
+
+  body.lt {
+    --gl-tint: rgba(255, 255, 255, .8);
+  }
+
+  .fcard {
+    --gl-tint: rgba(26, 12, 58, .94);
+  }
+
+  .rl,
+  .gr {
+    background: var(--gx-in), rgba(30, 12, 60, .86);
+  }
+}
+
+@media (forced-colors: active) { /* sin degradados ni brillos: solo los bordes de la sección 26 */
+  .btn,
+  .ob,
+  .rl,
+  .gr,
+  .rnav-b,
+  .fcard,
+  .card,
+  .story,
+  .phone,
+  .scr-card,
+  .bub,
+  .tabs,
+  .vthumb,
+  form input,
+  form select,
+  .tel-country,
+  .opt span {
+    background-image: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+
+/* ==========================================================================
    27 · MOVIMIENTO REDUCIDO
    Con prefers-reduced-motion se quita el MOVIMIENTO GRANDE (desplazamientos,
    giros, flotado del teléfono, inclinación de tarjetas) pero no la vida: la
@@ -5757,7 +6298,8 @@ body.lt {
             // ¿Esta visita empieza en la bienvenida? No si ya trae un destino (#valoracion, #oferta…) ni con ?diag.
             function gateWanted() {
               var h = w.location.hash || "";
-              if (h && h !== "#" && h !== "#index" && h !== "#main") return false;
+              if (h && h !== "#" && h !== "#index" && h !== "#main")
+                return false;
               return !/[?&]diag(=|&|$)/.test(w.location.search || "");
             }
 
@@ -5800,15 +6342,24 @@ body.lt {
                     var group = b.parentNode;
                     group.className += " go"; // los demás se apagan y el elegido abre su aro
                     b.className += " ob-go";
-                    w.setTimeout(function () {
-                      group.className = group.className.replace(/(^|\s)go(?=\s|$)/g, "");
-                      b.className = b.className.replace(/(^|\s)ob-go(?=\s|$)/g, "");
-                      try {
-                        choose(key, "selector", true, true);
-                      } catch (e) {} // si algo fallara al elegir, la página igual se abre
-                      open(true);
-                      busy = false;
-                    }, calm ? 0 : 620);
+                    w.setTimeout(
+                      function () {
+                        group.className = group.className.replace(
+                          /(^|\s)go(?=\s|$)/g,
+                          "",
+                        );
+                        b.className = b.className.replace(
+                          /(^|\s)ob-go(?=\s|$)/g,
+                          "",
+                        );
+                        try {
+                          choose(key, "selector", true, true);
+                        } catch (e) {} // si algo fallara al elegir, la página igual se abre
+                        open(true);
+                        busy = false;
+                      },
+                      calm ? 0 : 620,
+                    );
                   });
                 })(btns[i]);
               }
@@ -5836,14 +6387,25 @@ body.lt {
 
               // Camino directo: un enlace a otra parte de la página (el botón «Quiero mi valoración gratuita») despliega
               // todo y sigue hasta su destino. #index y #main (volver al inicio, saltar al contenido) no cuentan.
-              d.addEventListener("click", function (e) {
-                if (!gateOn()) return;
-                var a = e.target;
-                while (a && a.nodeName !== "A") a = a.parentNode;
-                var h = a && a.getAttribute ? a.getAttribute("href") || "" : "";
-                if (h.charAt(0) !== "#" || h === "#" || h === "#index" || h === "#main") return;
-                open(false);
-              }, true);
+              d.addEventListener(
+                "click",
+                function (e) {
+                  if (!gateOn()) return;
+                  var a = e.target;
+                  while (a && a.nodeName !== "A") a = a.parentNode;
+                  var h =
+                    a && a.getAttribute ? a.getAttribute("href") || "" : "";
+                  if (
+                    h.charAt(0) !== "#" ||
+                    h === "#" ||
+                    h === "#index" ||
+                    h === "#main"
+                  )
+                    return;
+                  open(false);
+                },
+                true,
+              );
 
               // el resto de la página todavía no existe: se vuelve a aplicar cuando termine de cargar
               d.addEventListener("DOMContentLoaded", function () {
@@ -6197,16 +6759,18 @@ body.lt {
               >
                 <div class="pho" data-i="A">
                   <img
-                    src="https://arjunafit.com/assets/img/recomendaciones/flacidez.png"
+                    src="https://arjunafit.com/assets/img/recomendaciones/5.png"
                     alt="Foto de una alumna de ArjunaFit"
                     width="320"
                     height="400"
                     onerror="this.hidden = true"
-                  /><span class="mo"></span>
+                  /><span class="mo">3 meses</span>
                 </div>
                 <figcaption>
-                  <b>Alumna de ArjunaFit</b><small></small>
-                  <blockquote></blockquote>
+                  <b>Sara V</b><small>25 años · Nueva York</small>
+                  <blockquote>
+                    Me ayudó a combatir la celulitis y sentirme mejor
+                  </blockquote>
                 </figcaption>
               </figure>
               <!-- Tarjeta 6 · Celulitis (sale sola con su foto real y una frase) -->
@@ -6220,7 +6784,7 @@ body.lt {
               >
                 <div class="pho" data-i="A">
                   <img
-                    src="https://arjunafit.com/assets/img/recomendaciones/celulitis.png"
+                    src="https://arjunafit.com/assets/img/recomendaciones/6.png"
                     alt="Foto de una alumna de ArjunaFit"
                     width="320"
                     height="400"
@@ -6228,8 +6792,10 @@ body.lt {
                   /><span class="mo"></span>
                 </div>
                 <figcaption>
-                  <b>Alumna de ArjunaFit</b><small></small>
-                  <blockquote></blockquote>
+                  <b>Paloma G</b><small>40 años · Texas</small>
+                  <blockquote>
+                    Me ayudó a combatir la flacidez y verme un poco mas firme
+                  </blockquote>
                 </figcaption>
               </figure>
             </div>
@@ -6883,7 +7449,8 @@ body.lt {
                   </li>
                 </ol>
                 <p class="fine">
-                  ¿Necesitas pensarlo? <a
+                  ¿Necesitas pensarlo?
+                  <a
                     class="tap"
                     href="https://wa.me/573209497919?text=Hola%20Arju%2C%20tengo%20una%20duda%20antes%20de%20empezar"
                     data-wa="Hola Arju, tengo una duda antes de empezar"
